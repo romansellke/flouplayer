@@ -9,7 +9,8 @@ All notable changes to Flou Player are documented here. The format follows
 ### Changed
 - Docs: new screenshots of all main views (Library, Live, the queue by album, Concert mode, Radio, TIDAL, Library
   health, Diagnostics, themes), with an invented library; the README shows them in a screenshot section, Concert
-  mode and the queue also in the feature list and the user guide.
+  mode and the queue also in the feature list and the user guide. `tools/screenshots/make.py` takes them all again
+  (see docs/development.md).
 
 ### Fixed
 - **F11 full screen stayed black** in a native Wayland window (GNOME, `QT_QPA_PLATFORM=wayland`) while the

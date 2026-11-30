@@ -128,6 +128,24 @@ still under way (see `test_one_missed_queue_poll_does_not_switch_the_queue_off`)
 `.github/workflows/tests.yml` checks the layout, runs the linters and then the
 whole suite on every pull request and on pushes to `main`.
 
+## Screenshots
+
+The screenshots of the documentation (`docs/screenshot*.png`) are made by a script, so they can be taken again
+after the interface has changed:
+
+```
+python tools/screenshots/make.py                  # all of them, into docs/
+python tools/screenshots/make.py queue concert    # only these
+python tools/screenshots/make.py --out /tmp/shots # somewhere else, to compare first
+```
+
+Like the browser tests, it opens the real page in headless Chromium and answers its `/api/...` requests itself:
+no media server, no Linn device and no network are needed. The library is invented -- artists, albums, covers,
+station logos and the TIDAL account are made up (`tools/screenshots/library.py`), and the artwork is drawn
+when the script runs (`art.py`). Each screenshot is a small function in `make.py` that opens the view and
+clicks where a person would; add one there for a new view. It needs the test dependencies
+(`requirements-dev.txt`: Playwright with Chromium, Pillow).
+
 ## Code style and lint
 
 The layout of the code is not a matter of taste here: a formatter decides it,
