@@ -6,6 +6,11 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Docs: new screenshots of all main views (Library, Live, the queue by album, Concert mode, Radio, TIDAL, Library
+  health, Diagnostics, themes), with an invented library; the README shows them in a screenshot section, Concert
+  mode and the queue also in the feature list and the user guide.
+
 ### Fixed
 - **F11 full screen stayed black** in a native Wayland window (GNOME, `QT_QPA_PLATFORM=wayland`) while the
   title bar is shown (#116). Qt 5 kept drawing the window into the off-screen picture it uses for its own
