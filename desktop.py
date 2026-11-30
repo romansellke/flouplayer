@@ -54,6 +54,7 @@ if os.environ.get("FLOU_SCALE"):
 import uvicorn  # noqa: E402
 import webview  # noqa: E402
 
+from app import fullscreen  # noqa: E402
 from app import window as window_settings  # noqa: E402
 from app.main import APP_ID, BUILD_ID, STATIC_DIR, app  # noqa: E402
 
@@ -206,6 +207,9 @@ class WindowController:
             self.maximized = True
 
     def toggle_fullscreen(self):
+        if not self.frameless:
+            # With Qt's own title bar, native Wayland shows a black window in full screen (app/fullscreen.py).
+            fullscreen.install(getattr(self.w, "native", None))
         self.w.toggle_fullscreen()
 
     def move(self, x, y):
