@@ -224,6 +224,8 @@ For a TV or a screen across the room: the **Concert mode** icon (first icon in
 the status line, or **Ctrl/⌘+K**) shows only what matters about the playing
 track, large and calm:
 
+![Concert mode](screenshot-concert.png)
+
 - the **cover**, big, and the title, artist, album and year next to it, on a
   soft blurred backdrop of the cover;
 - the **stream quality** the device reports -- sample rate and bit depth, with a
@@ -289,6 +291,8 @@ control apps.
 
 On Linn/OpenHome devices the device's own playlist has its own **Queue** button
 (Ctrl/⌘+Q toggles it).
+
+![The device queue](screenshot-queue.png)
 
 - Lists the tracks with cover, artist, album, length and total time, with
   Shuffle, Repeat and Clear. Double-click a track to jump to it; `×` removes

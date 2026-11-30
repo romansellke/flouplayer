@@ -19,7 +19,7 @@ explains each point in detail.
   returns to where you were
 - Nothing is scanned or stored: always current, starts instantly
 
-![Library mode: an album with cover and track table](screenshot-cached.png)
+![Library mode: the column browser and the albums of one album artist](screenshot-cached.png)
 
 *Library mode -- the scanned library, albums grouped by artist.*
 
@@ -60,6 +60,10 @@ explains each point in detail.
   to; ramped changes, mouse wheel, follows other controllers
 - Display with cover, title, artist, album and the **stream quality** the
   device reports (codec, sample rate, bit depth, bit rate)
+- **Concert mode** (Ctrl/⌘+K): the playing track full screen for a TV -- large cover, title, quality, time,
+  the next track and the volume
+
+![Concert mode: the playing track full screen with a large cover](screenshot-concert.png)
 
 ## The device queue (Queue button, Linn/OpenHome)
 
@@ -68,10 +72,13 @@ explains each point in detail.
 - Double-click to jump, × to remove
 - Add with **+** (track), **+ Queue** (album), **▶** (album, replaces the
   queue), **▶ Play all** / **+ Queue all** (everything shown)
+- **Albums**: consecutive tracks of an album under one album row, as in the Linn app
+
+![The device queue: consecutive tracks of an album under one album row](screenshot-queue.png)
 
 ## Radio (Linn/OpenHome)
 
-![Radio: stations found by country, with logos](screenshot-radio.png)
+![Radio: stations found by a search, with logos and favourites](screenshot-radio.png)
 
 *Radio -- the stations of one country, picked with Browse.*
 
@@ -118,7 +125,7 @@ explains each point in detail.
 - **Interface zoom** (Ctrl/⌘+Plus / Minus / 0) and `FLOU_SCALE` for HiDPI screens
 - **19 colour themes** (Dracula, Nord, Catppuccin, Tokyo Night, Rams, ...)
 
-![The theme picker with the colour themes](screenshot-themes.png)
+![The theme picker with the colour themes, here with the Rams theme](screenshot-themes.png)
 
 ## Library health
 

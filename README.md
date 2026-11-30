@@ -21,13 +21,15 @@ by or supported by Linn Products Ltd. "Linn" and the names of its products
 are trademarks of their respective owner and are used here only to describe
 compatibility.*
 
-![Flou Player in Library mode: an album with cover and track table](docs/screenshot-cached.png)
+![Flou Player in Library mode: the column browser above, the albums of one album artist with cover and track table below](docs/screenshot-cached.png)
 
-*Library mode -- the whole scanned library, here one album with its tracks.*
+*Library mode -- the whole scanned library in the column browser, here the albums of one album artist.*
 
 ![Flou Player in Live mode: browsing the media server folder by folder](docs/screenshot.png)
 
 *Live mode -- browsing the media server folder by folder.*
+
+*The screenshots show an invented library: the artists, albums and covers are made up.*
 
 Flou Player runs on Linux (tested target: Linux Mint; also works on Arch
 Linux).
@@ -50,8 +52,22 @@ Linux).
   with its own TIDAL login
 - A **Health** view (icon in the status line) that checks the library for tag problems (missing Artist or
   Album Artist, missing covers, track numbers, ...)
+- **Concert mode** (Ctrl/⌘+K): the playing track full screen, for a TV or a screen across the room
 - Album covers, selectable track columns, 19 colour themes, Diagnostics and
   About dialogs
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![The device queue: consecutive tracks of an album under one album row](docs/screenshot-queue.png) | ![Concert mode: the playing track full screen with a large cover](docs/screenshot-concert.png) |
+| *The device queue, grouped by album* | *Concert mode, for a TV* |
+| ![Radio: stations found by a search, with logos and favourites](docs/screenshot-radio.png) | ![TIDAL: an artist page with its albums](docs/screenshot-tidal.png) |
+| *Radio: search, favourites and own stream URLs* | *TIDAL: played by the Linn device itself* |
+| ![Library health: the checks on the left, the albums without cover art on the right](docs/screenshot-health.png) | ![The Diagnostics log after a library scan](docs/screenshot-diagnostics.png) |
+| *Library health: the tag check* | *Diagnostics* |
+| ![The theme picker, here with the Rams theme](docs/screenshot-themes.png) | |
+| *19 colour themes, here Rams* | |
 
 ## Quick start
 

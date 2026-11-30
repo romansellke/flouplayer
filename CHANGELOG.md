@@ -6,6 +6,18 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Docs: new screenshots of all main views (Library, Live, the queue by album, Concert mode, Radio, TIDAL, Library
+  health, Diagnostics, themes), with an invented library; the README shows them in a screenshot section, Concert
+  mode and the queue also in the feature list and the user guide. `tools/screenshots/make.py` takes them all again
+  (see docs/development.md).
+
+### Fixed
+- **F11 full screen stayed black** in a native Wayland window (GNOME, `QT_QPA_PLATFORM=wayland`) while the
+  title bar is shown (#116). Qt 5 kept drawing the window into the off-screen picture it uses for its own
+  title bar, which nobody shows once the bar is gone in full screen. In full screen the window is now drawn into
+  itself again. With *Hide the title bar*, and on X11/XWayland, nothing changes.
+
 ## [0.22.0] - 2026-11-28
 
 ### Added
