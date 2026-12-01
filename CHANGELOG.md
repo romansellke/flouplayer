@@ -17,6 +17,12 @@ All notable changes to Flou Player are documented here. The format follows
   title bar is shown (#116). Qt 5 kept drawing the window into the off-screen picture it uses for its own
   title bar, which nobody shows once the bar is gone in full screen. In full screen the window is now drawn into
   itself again. With *Hide the title bar*, and on X11/XWayland, nothing changes.
+- **F11 from a maximized window** on native Wayland (GNOME, #116): full screen could end up smaller than the
+  screen (black bars, shifted once another window was in front), and back from full screen the window was no
+  longer maximized but kept the size of the screen. F11 used to unmaximize the window on the way into full
+  screen; it now only switches full screen on and off, and a maximized window comes back maximized. This also
+  applies when GNOME maximizes the window by itself at the start (with screen scaling, e.g. 125 %). On
+  X11/XWayland nothing changes.
 
 ## [0.22.0] - 2026-11-28
 

@@ -207,9 +207,9 @@ class WindowController:
             self.maximized = True
 
     def toggle_fullscreen(self):
-        if not self.frameless:
-            # With Qt's own title bar, native Wayland shows a black window in full screen (app/fullscreen.py).
-            fullscreen.install(getattr(self.w, "native", None))
+        # Native Wayland: full screen keeps a maximized window maximized, and with Qt's own title bar the window
+        # would stay black in full screen (app/fullscreen.py).
+        fullscreen.install(getattr(self.w, "native", None), redraw_in_full_screen=not self.frameless)
         self.w.toggle_fullscreen()
 
     def move(self, x, y):

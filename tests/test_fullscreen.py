@@ -40,24 +40,35 @@ class Handle:
 
 
 class View:
-    """pywebview's Qt window: what its on_fullscreen calls."""
+    """pywebview's Qt window: what its on_fullscreen calls. Like Qt, showFullScreen() and showNormal() drop
+    "maximized"; setWindowState() sets exactly the state given."""
 
-    def __init__(self):
+    def __init__(self, states=Qt.WindowNoState):
         self.handle = Handle()
+        self.handle.states = states
         self.log = []
 
     def windowHandle(self):
         return self.handle
 
+    def windowState(self):
+        return self.handle.states
+
+    def _set(self, states):
+        self.handle.states = states
+        self.handle.windowStateChanged.emit(states)
+
+    def setWindowState(self, states):
+        self.log.append("state")
+        self._set(states)
+
     def showFullScreen(self):
         self.log.append("full screen")
-        self.handle.states = Qt.WindowFullScreen
-        self.handle.windowStateChanged.emit(self.handle.states)
+        self._set(Qt.WindowFullScreen)
 
     def showNormal(self):
         self.log.append("normal")
-        self.handle.states = Qt.WindowNoState
-        self.handle.windowStateChanged.emit(self.handle.states)
+        self._set(Qt.WindowNoState)
 
 
 @pytest.fixture
@@ -79,7 +90,7 @@ def test_in_full_screen_the_window_is_drawn_into_itself_again(wayland):
     view = View()
     assert fullscreen.install(view) is True
     view.showFullScreen()
-    assert view.log == ["full screen"]
+    assert view.log == ["state"]
     assert wayland["count"] == 1  # once the window reports full screen
     view.handle.send(QEvent.Resize)  # the new size, the bar gone
     view.handle.send(QEvent.Expose)
@@ -125,7 +136,8 @@ def test_on_x11_and_xwayland_nothing_changes(monkeypatch, wayland):
     fullscreen.install(view)
     view.showFullScreen()
     view.handle.send(QEvent.Resize)
-    assert view.log == ["full screen"]
+    view.showNormal()
+    assert view.log == ["full screen", "normal"]  # pywebview's own switch, as before
     assert view.handle.filters == [] and view.handle.windowStateChanged.slots == []
     assert wayland["count"] == 0
 
@@ -136,7 +148,7 @@ def test_installed_only_once_and_not_without_a_qt_window(wayland):
     assert fullscreen.install(view) is False  # a second F11 doesn't wrap it twice
     assert fullscreen.install(None) is False  # another pywebview backend: no Qt window
     view.showFullScreen()
-    assert view.log == ["full screen"]
+    assert view.log == ["state"]
 
 
 def test_a_failing_native_window_still_goes_full_screen(wayland):
@@ -147,7 +159,8 @@ def test_a_failing_native_window_still_goes_full_screen(wayland):
     view = Broken()
     fullscreen.install(view)
     view.showFullScreen()
-    assert view.log == ["full screen"]
+    assert view.log == ["state"]
+    assert view.windowState() == Qt.WindowFullScreen
 
 
 def test_a_failing_redraw_is_not_repeated(monkeypatch, wayland):
@@ -159,7 +172,7 @@ def test_a_failing_redraw_is_not_repeated(monkeypatch, wayland):
     view = View()
     fullscreen.install(view)
     view.showFullScreen()
-    assert view.log == ["full screen"]
+    assert view.windowState() == Qt.WindowFullScreen
     assert wayland["count"] == 1
 
 
@@ -175,3 +188,59 @@ def test_the_context_surface_is_recognised_as_the_native_window(monkeypatch):
     assert fullscreen._is_window_surface(surface, window)
     assert not fullscreen._is_window_surface(surface, other)
     assert not fullscreen._is_window_surface(None, window)
+
+
+MAXIMIZED_FULL_SCREEN = Qt.WindowMaximized | Qt.WindowFullScreen
+
+
+def test_a_maximized_window_stays_maximized_through_full_screen(wayland):
+    """GNOME gets only "full screen" and "no longer full screen", not "unmaximize" with it."""
+    view = View(Qt.WindowMaximized)
+    fullscreen.install(view)
+    view.showFullScreen()
+    assert view.windowState() == MAXIMIZED_FULL_SCREEN
+    view.showNormal()
+    assert view.windowState() == Qt.WindowMaximized
+    assert view.log == ["state", "state"]  # never Qt's showFullScreen()/showNormal(), which unmaximize
+
+
+def test_a_normal_window_is_normal_again_after_full_screen(wayland):
+    view = View()
+    fullscreen.install(view)
+    view.showFullScreen()
+    assert view.windowState() == Qt.WindowFullScreen
+    view.showNormal()
+    assert view.windowState() == Qt.WindowNoState
+
+
+def test_show_normal_outside_full_screen_is_left_alone(wayland):
+    """pywebview also calls showNormal() for other things: there it does what it did."""
+    view = View(Qt.WindowMinimized)
+    fullscreen.install(view)
+    view.showNormal()
+    assert view.log == ["normal"]
+    assert view.windowState() == Qt.WindowNoState
+
+
+def test_without_the_title_bar_the_state_is_kept_but_nothing_redrawn(wayland):
+    view = View(Qt.WindowMaximized)
+    fullscreen.install(view, redraw_in_full_screen=False)
+    view.showFullScreen()
+    view.handle.send(QEvent.Resize)
+    assert view.windowState() == MAXIMIZED_FULL_SCREEN
+    assert view.handle.filters == [] and view.handle.windowStateChanged.slots == []
+    assert wayland["count"] == 0
+    view.showNormal()
+    assert view.windowState() == Qt.WindowMaximized
+
+
+def test_a_failing_state_change_falls_back_to_qts_own_switch(wayland):
+    class Stubborn(View):
+        def setWindowState(self, states):
+            raise RuntimeError("no state change")
+
+    view = Stubborn(Qt.WindowMaximized)
+    fullscreen.install(view)
+    view.showFullScreen()
+    view.showNormal()
+    assert view.log == ["full screen", "normal"]

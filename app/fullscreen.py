@@ -12,10 +12,20 @@ and point its drawing back at the window itself (QOpenGLFramebufferObject.bindDe
 while its drawing context is still current). Qt doesn't change that again until the bar is back; then it uses
 its off-screen picture again, as it should.
 
+Full screen from a maximized window (also #116). pywebview switches with showFullScreen() and back with
+showNormal(), and both drop "maximized": on Wayland Qt then asks GNOME to unmaximize and to go full screen at
+once, and GNOME answers with a normal size first and the full screen size right after. Back from full screen the
+window is no longer maximized, but keeps the size of the screen. The two sizes in a row, while Qt takes its bar
+away, are also the likely cause of a full screen smaller than the screen (black bars, shifted once another window
+is in front) on the reporter's GNOME; that one wasn't seen here. So on native Wayland full screen is only added to
+the window's state and taken away again, and "maximized" stays as it is: GNOME gets a single request each time
+and puts a maximized window back maximized itself.
+
 desktop.py calls install() with pywebview's Qt window (`Window.native`, a QMainWindow) before the first switch.
-pywebview switches full screen on the Qt thread by calling showFullScreen() of that window, looked up anew each
-time: it is wrapped here to start following the native window (QWindow) there, on the Qt thread. Anywhere else
-(X11 or XWayland, a window without the title bar, another pywebview backend) nothing changes.
+pywebview switches full screen on the Qt thread by calling showFullScreen() and showNormal() of that window,
+looked up anew each time: both are wrapped here, so everything happens on the Qt thread. Anywhere else (X11 or
+XWayland, another pywebview backend) nothing changes; a window without the title bar (redraw_in_full_screen=False)
+only keeps its maximized state.
 """
 
 from __future__ import annotations
@@ -73,8 +83,10 @@ def _watcher(on_change):
     return Watcher()
 
 
-def install(view) -> bool:
-    """Wraps the full screen switch of `view` (once); False where it can't be done."""
+def install(view, redraw_in_full_screen: bool = True) -> bool:
+    """Wraps the full screen switch of `view` (once); False where it can't be done.
+
+    redraw_in_full_screen: the window has Qt's own title bar, so it needs the redraw above in full screen."""
     if view is None or getattr(view, INSTALLED, False):
         return False
     try:
@@ -82,11 +94,18 @@ def install(view) -> bool:
     except Exception:
         return False
     show_full_screen = getattr(view, "showFullScreen", None)
-    if show_full_screen is None or not hasattr(view, "windowHandle"):
+    show_normal = getattr(view, "showNormal", None)
+    if show_full_screen is None or show_normal is None or not hasattr(view, "windowHandle"):
         return False
 
     watched = {}  # id of each native window followed -> its watcher (kept alive here)
     pending = {"tries": 0}
+
+    def native_wayland():
+        try:
+            return _platform_name().startswith("wayland")
+        except Exception:
+            return False
 
     def full_screen_now():
         handle = view.windowHandle()
@@ -111,19 +130,43 @@ def install(view) -> bool:
             pending["tries"] = 1
             _later(attempt)  # after Qt has dealt with the change (and drawn the window without the bar)
 
-    def full_screen():
+    def follow():
+        """Starts following the native window (on the Qt thread, so that its events and calls arrive there)."""
+        handle = view.windowHandle()
+        if handle is not None and id(handle) not in watched:
+            watcher = _watcher(on_change)
+            handle.installEventFilter(watcher)
+            handle.windowStateChanged.connect(on_change)
+            watched[id(handle)] = watcher
+
+    def set_full_screen(on: bool) -> bool:
+        """Adds full screen to the window's state or takes it away, keeping "maximized"; False if it can't."""
         try:
-            handle = view.windowHandle() if _platform_name().startswith("wayland") else None
-            if handle is not None and id(handle) not in watched:
-                # Done here, on the Qt thread, so that the events and calls arrive there too.
-                watcher = _watcher(on_change)
-                handle.installEventFilter(watcher)
-                handle.windowStateChanged.connect(on_change)
-                watched[id(handle)] = watcher
+            state = view.windowState()
+            view.setWindowState(state | Qt.WindowFullScreen if on else state & ~Qt.WindowFullScreen)
+            return True
         except Exception:
-            pass  # rather full screen as before than none at all
-        show_full_screen()
+            return False
+
+    def full_screen():
+        wayland = native_wayland()
+        if wayland and redraw_in_full_screen:
+            try:
+                follow()
+            except Exception:
+                pass  # rather full screen as before than none at all
+        if not (wayland and set_full_screen(True)):
+            show_full_screen()
+
+    def normal():
+        try:
+            leave = native_wayland() and bool(view.windowState() & Qt.WindowFullScreen)
+        except Exception:
+            leave = False
+        if not (leave and set_full_screen(False)):
+            show_normal()
 
     view.showFullScreen = full_screen
+    view.showNormal = normal
     setattr(view, INSTALLED, True)
     return True
