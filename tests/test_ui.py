@@ -599,6 +599,29 @@ def test_a_device_without_db_values_shows_a_percentage(page, api):
     assert page.inner_text("#volumeLabel") == "33%" and page.query_selector("#volumeLabel .voldb") is None
 
 
+def test_a_fixed_volume_greys_out_the_slider_and_says_so(page, api):
+    """The device's own volume control is switched off (issue #118): no level, no mute, no volume commands."""
+    api.routes.update(
+        {
+            "/volume": {"kind": "fixed", "fixed": True, "raw": None, "max": None, "db": None, "percent": None},
+            "control": {"ok": True},
+        }
+    )
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_function("document.querySelector('#volumeLabel').textContent === 'Fixed volume'")
+    assert page.is_disabled("#volume") and "fixed" in page.get_attribute("#volume", "class")
+    assert "switched off" in page.get_attribute("#volume", "title")
+    assert not page.is_visible("#muteBtn")
+    api.actions()
+    page.evaluate("document.activeElement.blur()")
+    page.keyboard.press("Control+ArrowUp")
+    page.keyboard.press("Control+m")
+    page.dispatch_event("#volume", "wheel", {"deltaY": -100})
+    page.wait_for_timeout(300)
+    assert api.actions() == []
+
+
 # ---------- shortcut overview ----------
 
 

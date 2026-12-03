@@ -38,7 +38,7 @@ function seekBy(delta) {
 }
 function volumeBy(steps) {
   const v = $('#volume');
-  if (v.classList.contains('disabled')) return;
+  if (v.classList.contains('disabled') || v.disabled) return; // no device yet, or a fixed volume
   v.value = Math.max(+v.min, Math.min(+v.max, +v.value + steps));
   v.dispatchEvent(new Event('input'));
 }

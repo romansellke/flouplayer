@@ -178,6 +178,19 @@ def test_a_new_value_in_an_event_shows_up_at_once(evented):
     assert q["current_id"] == 5 and q["state"] == "Playing"
 
 
+def test_the_product_attributes_from_the_events_tell_a_fixed_volume(evented):
+    """Linn sends the Product Attributes with its events: no request needed to see the volume control is off."""
+    oh, _, gena = evented
+    start(oh, gena)
+    for name, values in ALL.items():
+        notify(gena, name, **values)
+    notify(gena, "Product", SourceIndex=0, Standby="true", Attributes="Info Time Sender")
+    assert client.get(f"/api/devices/{oh.udn}/volume").json()["kind"] == "fixed"
+    notify(gena, "Product", Attributes="Info Time Volume Sender")
+    assert client.get(f"/api/devices/{oh.udn}/volume").json()["raw"] == 55
+    assert not any(c[0] == "Attributes" for c in oh.service("Product").calls)
+
+
 def test_without_a_first_event_the_subscription_is_dropped_and_the_device_asked_again(evented, monkeypatch):
     oh, _, gena = evented
     monkeypatch.setattr(events, "FIRST_EVENT_SECONDS", 0.2)

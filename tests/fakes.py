@@ -60,6 +60,7 @@ def linn_player(host="192.168.1.21", **overrides):
         "shuffle": False,
         "seeked": [],
         "inserted": [],
+        "attributes": "Info Time Volume Sender",  # without "Volume": the device's volume control is switched off
     }
     state.update(overrides)
     product = oh(
@@ -76,6 +77,7 @@ def linn_player(host="192.168.1.21", **overrides):
                 {"SystemName": "Hidden", "Type": "Analog", "Name": "Hidden", "Visible": False},
             ][Index],
             "SetSourceIndex": lambda Value: state.update(source=Value) or {},
+            "Attributes": lambda: {"Value": state["attributes"]},
         },
     )
     volume = oh(

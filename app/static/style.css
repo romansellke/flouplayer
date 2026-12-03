@@ -515,7 +515,8 @@ header {
   color: var(--on-accent);
 }
 .transport button.disabled,
-.transport input.disabled {
+.transport input.disabled,
+.transport input.fixed {
   opacity: 0.35;
   pointer-events: none;
 }
@@ -532,6 +533,14 @@ header {
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+/* fixed volume: no level to show, so no knob */
+.transport input.fixed::-webkit-slider-thumb {
+  visibility: hidden;
+}
+#volumeLabel .volfixed {
+  font-size: 12px;
+  font-style: italic;
 }
 #volumeLabel .volstep {
   font-size: 17px;
