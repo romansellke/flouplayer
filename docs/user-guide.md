@@ -53,6 +53,13 @@ app place its window; move it with Super+drag instead.
 In a normal browser tab (when the app window couldn't open) these options are
 not shown.
 
+### Starting maximized
+
+**Keyboard shortcuts** → **Window** → **Start maximized** opens the window
+maximized from the next start, so it no longer needs Super+↑ (or a
+double-click on the title bar) each time. Maximizing it again brings it back
+to its normal size. Off by default.
+
 ### Drawing with the graphics card
 
 **Keyboard shortcuts** → **Window** → **Draw with the graphics card** lets the

@@ -14,6 +14,7 @@ client = TestClient(m.app, base_url="http://127.0.0.1:8765")
 class FakeWindow:
     def __init__(self, frameless=False, gpu=False):
         self.frameless = frameless
+        self.opened_maximized = False
         self.gpu = gpu
         self.calls = []
 
@@ -50,8 +51,10 @@ def test_without_the_app_window_nothing_is_offered(monkeypatch, tmp_path):
     assert client.get("/api/app/window").json() == {
         "available": False,
         "hide_title_bar": False,
+        "start_maximized": False,
         "use_gpu": False,
         "frameless": False,
+        "opened_maximized": False,
         "gpu": False,
         "gpu_fell_back": False,
         "gpu_forced": False,
@@ -66,6 +69,17 @@ def test_hiding_the_title_bar_is_saved_for_the_next_start(fake_window):
     assert window.hide_title_bar() is True  # what desktop.py reads when it opens the window
     client.post("/api/app/window", json={"hide_title_bar": False})
     assert window.hide_title_bar() is False
+
+
+def test_starting_maximized_is_saved_for_the_next_start(fake_window):
+    assert window.start_maximized() is False  # the normal size unless chosen
+    r = client.post("/api/app/window", json={"start_maximized": True}).json()
+    assert r["start_maximized"] is True and r["opened_maximized"] is False  # this window opened at normal size
+    assert window.start_maximized() is True  # what desktop.py reads when it opens the window
+    client.post("/api/app/window", json={"hide_title_bar": True})
+    assert window.start_maximized() is True  # another setting leaves it alone
+    client.post("/api/app/window", json={"start_maximized": False})
+    assert window.start_maximized() is False and window.hide_title_bar() is True
 
 
 def test_a_broken_settings_file_means_the_title_bar_shows(fake_window):

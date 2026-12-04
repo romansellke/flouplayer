@@ -1761,6 +1761,20 @@ def test_the_title_bar_setting_is_offered_only_in_the_app_window(page, api):
     assert {"hide_title_bar": True} in api.posts
 
 
+def test_the_start_maximized_setting_says_when_it_takes_effect(page, api):
+    win = {"available": True, "hide_title_bar": False, "frameless": False, "start_maximized": True}
+    api.routes["app/window"] = lambda r: {**win, "opened_maximized": True}
+    open_app(page)
+    page.wait_for_function("appWindow.available")
+    page.keyboard.press("F1")
+    assert page.is_checked("#maximizedToggle")
+    assert page.text_content("#maximizedNote") == ""  # this window opened maximized already
+    win["start_maximized"] = False
+    page.uncheck("#maximizedToggle")
+    page.wait_for_function("$('#maximizedNote').textContent.includes('next time')")
+    assert {"start_maximized": False} in api.posts
+
+
 def test_the_graphics_card_setting_says_when_it_takes_effect(page, api):
     gpu = {"use_gpu": False, "gpu": False, "gpu_fell_back": True, "gpu_forced": False}
     api.routes["app/window"] = lambda r: {"available": True, "hide_title_bar": False, "frameless": False, **gpu}

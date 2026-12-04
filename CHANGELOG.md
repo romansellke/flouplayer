@@ -6,6 +6,11 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Start maximized** (#116): **Keyboard shortcuts** → **Window** → **Start maximized** opens the window
+  maximized from the next start, instead of maximizing it by hand (e.g. Super+↑) each time. Maximizing it again
+  brings it back to its normal size. Off by default.
+
 ### Changed
 - Docs: new screenshots of all main views (Library, Live, the queue by album, Concert mode, Radio, TIDAL, Library
   health, Diagnostics, themes), with an invented library; the README shows them in a screenshot section, Concert
