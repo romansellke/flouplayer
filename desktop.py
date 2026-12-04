@@ -181,11 +181,12 @@ def _close_or_exit():
 class WindowController:
     """The window actions the page asks for (app/window.py) -- what a hidden title bar no longer offers."""
 
-    def __init__(self, w, frameless, gpu=False):
+    def __init__(self, w, frameless, gpu=False, maximized=False):
         self.w = w
         self.frameless = frameless
         self.gpu = gpu
-        self.maximized = False
+        self.opened_maximized = maximized  # how this window was opened
+        self.maximized = maximized
         try:
             w.events.maximized += lambda *a: setattr(self, "maximized", True)
             w.events.restored += lambda *a: setattr(self, "maximized", False)
@@ -333,11 +334,19 @@ def main() -> None:
     try:
         # Without a title bar if so chosen (app/window.py); the page then drags the window by its top bar itself.
         frameless = window_settings.hide_title_bar()
+        maximized = window_settings.start_maximized()  # 1280x820 stays the size it comes back to
         gpu = configure_gpu()
         w = webview.create_window(
-            "Flou Player", url, width=1280, height=820, min_size=(900, 600), frameless=frameless, easy_drag=False
+            "Flou Player",
+            url,
+            width=1280,
+            height=820,
+            min_size=(900, 600),
+            frameless=frameless,
+            easy_drag=False,
+            maximized=maximized,
         )
-        window_settings.controller = WindowController(w, frameless, gpu)
+        window_settings.controller = WindowController(w, frameless, gpu, maximized)
         WEBVIEW_STORAGE.mkdir(parents=True, exist_ok=True)
         webview.start(gui=GUI_BACKEND, icon=str(APP_ICON), private_mode=False, storage_path=str(WEBVIEW_STORAGE))
     except Exception as exc:

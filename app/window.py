@@ -1,11 +1,11 @@
-"""The desktop window: hiding its title bar, drawing with the graphics card, and the window actions a hidden
-title bar no longer offers.
+"""The desktop window: hiding its title bar, opening it maximized, drawing with the graphics card, and the window
+actions a hidden title bar no longer offers.
 
 The window itself is opened by desktop.py (pywebview); this module only keeps the settings in `window.json` and
 answers the page. desktop.py sets `controller` once the window is open; without it (the page in a normal
 browser, the tests) the page offers neither the settings nor the window buttons and shortcuts.
 
-Both settings are fixed when the window opens, so a change takes effect at the next start.
+The settings are fixed when the window opens, so a change takes effect at the next start.
 
 The graphics card is off by default: Qt WebEngine runs Chromium's GPU code inside the app process, so a driver
 problem crashes the whole app. So that a bad driver can't lock someone out, a start with the graphics card
@@ -28,8 +28,10 @@ router = APIRouter()
 SETTINGS_FILE = CACHE_DIR / "window.json"
 GPU_MARKER = CACHE_DIR / "gpu-start"
 ACTIONS = ("close", "minimize", "maximize", "fullscreen")
+SETTINGS = ("hide_title_bar", "start_maximized", "use_gpu")
 
-# Set by desktop.py: an object with a `frameless` attribute (how the window was opened) and the methods
+# Set by desktop.py: an object with `frameless` and `opened_maximized` attributes (how the window was opened) and
+# the methods
 # close(), minimize(), toggle_maximize(), toggle_fullscreen() and move(x, y).
 controller = None
 # Set by start_gpu() when the last start with the graphics card didn't end cleanly; shown in the settings.
@@ -50,13 +52,18 @@ def hide_title_bar() -> bool:
     return _load().get("hide_title_bar") is True
 
 
+def start_maximized() -> bool:
+    """The saved wish: open the window maximized."""
+    return _load().get("start_maximized") is True
+
+
 def use_gpu() -> bool:
     """The saved wish: draw the window with the graphics card."""
     return _load().get("use_gpu") is True
 
 
 def _save(**changes):
-    s = {k: v for k, v in _load().items() if k in ("hide_title_bar", "use_gpu")}
+    s = {k: v for k, v in _load().items() if k in SETTINGS}
     s.update(changes)
     SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = SETTINGS_FILE.with_suffix(".tmp")
@@ -101,8 +108,10 @@ def _state():
     return {
         "available": c is not None,  # the page runs in Flou Player's own window
         "hide_title_bar": hide_title_bar(),  # the saved settings
+        "start_maximized": start_maximized(),
         "use_gpu": use_gpu(),
         "frameless": bool(c and c.frameless),  # how this window was opened
+        "opened_maximized": bool(c and getattr(c, "opened_maximized", False)),
         "gpu": bool(c and getattr(c, "gpu", False)),
         "gpu_fell_back": gpu_fell_back,
         "gpu_forced": gpu_forced,
@@ -111,6 +120,7 @@ def _state():
 
 class WindowSettings(BaseModel):
     hide_title_bar: bool | None = None
+    start_maximized: bool | None = None
     use_gpu: bool | None = None
 
 
