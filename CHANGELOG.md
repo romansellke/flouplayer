@@ -6,6 +6,12 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Start maximized** (#116): with the setting on, Diagnostics, About and the theme menu didn't open, the close
+  button of Concert mode and (with the title bar hidden) the window buttons didn't react on GNOME -- the controls
+  at the right edge of the window took no clicks. The window now opens at its normal size and is maximized once
+  the page has loaded, the same way Super+↑ does it.
+
 ## [0.23.0] - 2026-12-04
 
 ### Added
