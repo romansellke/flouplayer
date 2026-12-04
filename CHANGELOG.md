@@ -6,6 +6,8 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-04
+
 ### Added
 - **Start maximized** (#116): **Keyboard shortcuts** → **Window** → **Start maximized** opens the window
   maximized from the next start, instead of maximizing it by hand (e.g. Super+↑) each time. Maximizing it again
@@ -582,7 +584,8 @@ the OpenHome queue tab; a position/seek bar and a live dB volume readout; a
 Diagnostics log and About dialog; 17 colour themes; installable Linux app
 packaging; and the GPL-3.0-or-later license.
 
-[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/romansellke/flouplayer/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/romansellke/flouplayer/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/romansellke/flouplayer/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/romansellke/flouplayer/compare/v0.20.0...v0.21.0
