@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.devices import _characteristics
+from app.devices import _characteristics, volume_fixed
 from app.didl import parse_didl
 from app.state import devices
 from app.upnp import _openhome_service, _wake, av_transport, find_volume_service
@@ -149,6 +149,8 @@ def control(req: Control):
         elif req.action == "seek":
             sec = max(0, req.value or 0)
             av.Seek(InstanceID=0, Unit="REL_TIME", Target=f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}")
+        elif req.action in ("volume", "mute") and volume_fixed(req.device_id, d):
+            raise HTTPException(400, "The volume is fixed: the device's own volume control is switched off")
         elif req.action == "volume":
             vol, kind = find_volume_service(d)
             if not vol:

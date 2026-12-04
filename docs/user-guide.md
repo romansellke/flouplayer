@@ -204,6 +204,10 @@ slider falls back to the standard UPnP 0-100% range. Changes are ramped in small
 drags don't cause sudden jumps; the mouse wheel moves one step at a time
 (Shift = 5), and the slider follows changes made from other controllers.
 
+If the device's own volume control is switched off (Linn: *Internal volume control* off in its
+configuration, the level is then set on an amplifier after it), the slider is greyed out and the label
+reads **Fixed volume**, as in Linn's own apps. The mute button is hidden then.
+
 ### Local playback
 
 Choose **This computer (local speakers)** as the output device to play

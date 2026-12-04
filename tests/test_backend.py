@@ -687,6 +687,35 @@ def test_the_volume_poll_reads_the_fixed_characteristics_only_once(player):
     assert sum(name == "Volume" for name, _ in vol.calls) == 3  # the volume itself is read every time
 
 
+def test_a_switched_off_volume_control_is_reported_as_fixed_and_not_changed(player):
+    """Linn "Internal volume control" off (issue #118): the device leaves "Volume" out of its Product
+    Attributes and still reports a level that does nothing. That level isn't shown, and volume and mute
+    commands are refused instead of sent."""
+    oh, state = player
+    state["attributes"] = "Info Time Sender"
+    v = get(f"/api/devices/{oh.udn}/volume").json()
+    assert v["kind"] == "fixed" and v["fixed"] is True and v["raw"] is None and v["muted"] is None
+    r = control(oh, "volume", 50)
+    assert r.status_code == 400 and "fixed" in r.json()["detail"]
+    assert control(oh, "mute", 1).status_code == 400
+    assert state["volume"] == 40 and state["muted"] is False
+    assert not any(name in ("SetVolume", "SetMute") for name, _ in oh.service("Volume").calls)
+
+
+def test_the_volume_poll_reads_the_attributes_only_once_in_a_while(player):
+    oh, _ = player
+    for _ in range(3):
+        assert get(f"/api/devices/{oh.udn}/volume").json()["kind"] == "openhome"
+    assert sum(name == "Attributes" for name, _ in oh.service("Product").calls) == 1
+
+
+def test_a_device_without_the_attributes_action_keeps_its_volume_control(player):
+    oh, _ = player
+    del oh.service("Product").actions["Attributes"]
+    assert get(f"/api/devices/{oh.udn}/volume").json()["raw"] == 40
+    assert control(oh, "volume", 45).status_code == 200
+
+
 def test_setting_the_volume_reads_the_fixed_characteristics_only_once(player):
     """The slider sends a step every 80 ms while it moves: the device's maximum is not asked for each time."""
     oh, state = player

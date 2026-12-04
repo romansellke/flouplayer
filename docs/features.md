@@ -57,7 +57,8 @@ explains each point in detail.
 - Transport: previous, play, pause, stop, next; **position bar** with seeking
   in blocks; elapsed / remaining time as dot-matrix (pixel LCD) digits
 - **Volume**: the device's step as the Linn shows it plus the dB it works out
-  to; ramped changes, mouse wheel, follows other controllers
+  to; ramped changes, mouse wheel, follows other controllers; greyed out as
+  *Fixed volume* when the device's own volume control is switched off
 - Display with cover, title, artist, album and the **stream quality** the
   device reports (codec, sample rate, bit depth, bit rate)
 - **Concert mode** (Ctrl/⌘+K): the playing track full screen for a TV -- large cover, title, quality, time,

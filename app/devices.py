@@ -13,7 +13,15 @@ from fastapi import APIRouter, HTTPException
 
 from app import events
 from app.state import CACHE_DIR, KNOWN_DEVICES_FILE, _merged_primary, devices, lock
-from app.upnp import _has_openhome_product, _host, av_transport, device_json, find_volume_service, peer_devices
+from app.upnp import (
+    _has_openhome_product,
+    _host,
+    _openhome_service,
+    av_transport,
+    device_json,
+    find_volume_service,
+    peer_devices,
+)
 
 router = APIRouter()
 
@@ -185,17 +193,52 @@ def _characteristics(vol):
     return ch
 
 
+# Whether the device's own volume control is switched on changes only in its configuration (Linn: "Internal
+# volume control" in Konfig / DS Configuration); the slider's poll reads it from the Product service for a while.
+ATTRIBUTES_TTL = 60
+
+
+def volume_fixed(device_id, d):
+    """True when an OpenHome device has its own volume control switched off (fixed volume: an amplifier after
+    it sets the level). The device then leaves "Volume" out of its Product service's Attributes -- how Linn's
+    apps decide to grey out their volume control. False when it is on, or can't be told (no OpenHome Product
+    service, a device without the Attributes action): then the volume works as before."""
+    live = events.live_values(device_id, "Product", "Attributes")  # the device's events, see app/events.py
+    if live:
+        return "Volume" not in str(live["Attributes"]).split()
+    prod = _openhome_service(d, "Product")
+    if not prod:
+        return False
+    hit = getattr(prod, "_flou_attributes", None)
+    if hit and time.monotonic() - hit[0] < ATTRIBUTES_TTL:
+        attrs = hit[1]
+    else:
+        try:
+            attrs = str(prod.Attributes().get("Value") or "")
+        except Exception:
+            attrs = None  # no such action, or no answer: unknown
+        try:
+            prod._flou_attributes = (time.monotonic(), attrs)
+        except Exception:
+            pass
+    return attrs is not None and "Volume" not in attrs.split()
+
+
 @router.get("/api/devices/{device_id}/volume")
 def get_volume(device_id: str):
     """Read current volume. For Linn/OpenHome devices (kind 'openhome')
     this returns a real dB reading via the Volume service, otherwise
     (kind 'renderingcontrol') only the standard UPnP 0-100 percentage.
+    Kind 'fixed' (no values): the device's own volume control is switched off.
     NOTE: the exact scaling (VolumeMilliDbPerStep) has not been verified
     against real hardware -- if the dB values look obviously wrong,
     please report it."""
     d = devices.get(device_id)
     if not d:
         raise HTTPException(404, "Device not found")
+    if volume_fixed(device_id, d):
+        # the volume the device still reports (or a sibling's RenderingControl) does nothing: say so instead
+        return {"kind": "fixed", "fixed": True, "raw": None, "max": None, "db": None, "percent": None, "muted": None}
     vol, kind = find_volume_service(d)
     if not vol:
         raise HTTPException(400, "No volume service on this device")

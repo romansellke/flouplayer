@@ -239,9 +239,22 @@ function setVolumeLabel(step, db = null) {
   $('#volumeLabel').innerHTML =
     `<b class="volstep">${esc(step)}</b>` + (db == null ? '' : `<span class="voldb">${esc(fmtDb(db))}</span>`);
 }
+// Fixed volume: the device's own volume control is switched off (Linn: "Internal volume control" off in its
+// configuration), an amplifier after it sets the level. The slider is greyed out and the label says so, like
+// Linn's own apps do, instead of showing a level that changes nothing.
+let volFixed = false;
+function setVolumeFixed(on) {
+  volFixed = on;
+  const el = $('#volume');
+  el.classList.toggle('fixed', on);
+  el.disabled = on;
+  el.title = on ? "Fixed volume: the device's own volume control is switched off" : '';
+  $('#volumeLabel').title = el.title;
+}
 async function refreshVolume() {
   if (!$('#renderer').value) return;
   if (isLocal()) {
+    setVolumeFixed(false);
     const audio = $('#localAudio');
     $('#volume').max = 100;
     $('#volume').value = Math.round(audio.volume * 100);
@@ -251,6 +264,13 @@ async function refreshVolume() {
   }
   try {
     const v = await api(`/api/devices/${encodeURIComponent($('#renderer').value)}/volume`);
+    setVolumeFixed(!!v.fixed);
+    if (v.fixed) {
+      volCur = volTarget = volInfo = null;
+      $('#volumeLabel').innerHTML = '<span class="volfixed">Fixed volume</span>';
+      drawMute(null);
+      return;
+    }
     $('#volume').max = v.max;
     volCur = v.raw;
     volInfo = v.db != null ? { unity: v.unity, dbPerStep: v.db_per_step } : null;
@@ -307,6 +327,7 @@ window.addEventListener('pointerup', () => {
   }
 });
 $('#volume').oninput = (e) => {
+  if (volFixed && !isLocal()) return;
   if (isLocal()) {
     $('#localAudio').volume = Math.max(0, Math.min(100, +e.target.value)) / 100;
     setVolumeLabel(`${e.target.value}%`);
@@ -326,6 +347,7 @@ $('#volume').addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
+    if (volFixed) return;
     const el = e.currentTarget,
       dir = e.deltaY < 0 ? 1 : -1,
       step = e.shiftKey ? 5 : 1;

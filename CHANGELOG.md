@@ -13,6 +13,10 @@ All notable changes to Flou Player are documented here. The format follows
   (see docs/development.md).
 
 ### Fixed
+- **Fixed volume** (#118): a Linn device with *Internal volume control* switched off in its configuration showed
+  a volume level (e.g. 45%) that changes nothing. Its slider is now greyed out and the label says *Fixed
+  volume*, as in Linn's own apps; the mute button is hidden, and volume and mute commands aren't sent. Flou
+  Player sees it from the device's Product attributes, which leave out "Volume" then.
 - **F11 full screen stayed black** in a native Wayland window (GNOME, `QT_QPA_PLATFORM=wayland`) while the
   title bar is shown (#116). Qt 5 kept drawing the window into the off-screen picture it uses for its own
   title bar, which nobody shows once the bar is gone in full screen. In full screen the window is now drawn into
