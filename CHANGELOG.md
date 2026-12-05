@@ -6,6 +6,8 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.1] - 2026-12-05
+
 ### Fixed
 - **Start maximized** (#116): with *Start maximized* and *Hide the title bar* both on, clicks at the right edge of
   the window landed on the control next to the one under the mouse (GNOME, XWayland): the window buttons opened
@@ -591,7 +593,8 @@ the OpenHome queue tab; a position/seek bar and a live dB volume readout; a
 Diagnostics log and About dialog; 17 colour themes; installable Linux app
 packaging; and the GPL-3.0-or-later license.
 
-[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.23.1...HEAD
+[0.23.1]: https://github.com/romansellke/flouplayer/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/romansellke/flouplayer/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/romansellke/flouplayer/compare/v0.21.1...v0.22.0
 [0.21.1]: https://github.com/romansellke/flouplayer/compare/v0.21.0...v0.21.1
