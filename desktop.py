@@ -193,8 +193,8 @@ class WindowController:
             w.events.restored += lambda *a: setattr(self, "maximized", False)
             if maximized:
                 # Opened at its normal size and maximized once the page is there, the way Super+Up does it: opened
-                # maximized right away (pywebview's maximized flag, Qt's showMaximized), parts of the page on GNOME
-                # took no clicks -- the buttons at the right edge (#116).
+                # maximized right away (pywebview's maximized flag, Qt's showMaximized) without a title bar, clicks
+                # at the right edge landed on the control next to the one under the mouse on GNOME/XWayland (#116).
                 w.events.loaded += self._maximize_once
         except Exception:
             pass
