@@ -6,6 +6,13 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Start maximized** (#116): with *Start maximized* and *Hide the title bar* both on, clicks at the right edge of
+  the window landed on the control next to the one under the mouse (GNOME, XWayland): the window buttons opened
+  Radio, Diagnostics, About and Theme opened the keyboard shortcuts, and Concert mode's close button showed the
+  format details. The window now opens at its normal size and is maximized once the page has loaded, the same way
+  Super+↑ does it.
+
 ## [0.23.0] - 2026-12-04
 
 ### Added

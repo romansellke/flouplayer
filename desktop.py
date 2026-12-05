@@ -186,12 +186,25 @@ class WindowController:
         self.frameless = frameless
         self.gpu = gpu
         self.opened_maximized = maximized  # how this window was opened
-        self.maximized = maximized
+        self.maximized = False
+        self._started = False
         try:
             w.events.maximized += lambda *a: setattr(self, "maximized", True)
             w.events.restored += lambda *a: setattr(self, "maximized", False)
+            if maximized:
+                # Opened at its normal size and maximized once the page is there, the way Super+Up does it: opened
+                # maximized right away (pywebview's maximized flag, Qt's showMaximized) without a title bar, clicks
+                # at the right edge landed on the control next to the one under the mouse on GNOME/XWayland (#116).
+                w.events.loaded += self._maximize_once
         except Exception:
             pass
+
+    def _maximize_once(self, *a):
+        if self._started:
+            return  # only after the first load, not after a reload
+        self._started = True
+        self.w.maximize()
+        self.maximized = True
 
     def close(self):
         _close_or_exit()  # like the X of the title bar: main() then shuts down
@@ -334,7 +347,8 @@ def main() -> None:
     try:
         # Without a title bar if so chosen (app/window.py); the page then drags the window by its top bar itself.
         frameless = window_settings.hide_title_bar()
-        maximized = window_settings.start_maximized()  # 1280x820 stays the size it comes back to
+        # Maximized once the page has loaded (WindowController); 1280x820 stays the size it comes back to.
+        maximized = window_settings.start_maximized()
         gpu = configure_gpu()
         w = webview.create_window(
             "Flou Player",
@@ -344,7 +358,6 @@ def main() -> None:
             min_size=(900, 600),
             frameless=frameless,
             easy_drag=False,
-            maximized=maximized,
         )
         window_settings.controller = WindowController(w, frameless, gpu, maximized)
         WEBVIEW_STORAGE.mkdir(parents=True, exist_ok=True)
