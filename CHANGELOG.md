@@ -6,6 +6,11 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Docs: **AirPlay speakers** -- how to play "This computer" on an AirPlay speaker (AirPort Express, HomePod, ...)
+  that PipeWire offers as a sound output, found on the network automatically or added by its address, and what
+  to expect (44.1 kHz / 16 bit, about two seconds delay). See the user guide, *AirPlay speakers*.
+
 ## [0.23.1] - 2026-12-05
 
 ### Fixed
