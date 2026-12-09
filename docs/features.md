@@ -53,7 +53,9 @@ explains each point in detail.
 - On other UPnP renderers (Marantz/Denon HEOS, Sonos, ...): the track plays,
   and the next one from the list follows automatically
 - **This computer**: play through the computer's own speakers; FLAC (hi-res
-  too), WAV, MP3, Ogg directly, AAC/ALAC (`.m4a`) converted to FLAC on the fly
+  too), WAV, MP3, Ogg directly, AAC/ALAC (`.m4a`) converted to FLAC on the fly;
+  also on **AirPlay speakers** that Linux offers as a sound output (PipeWire,
+  see the [User guide](user-guide.md#airplay-speakers))
 - Transport: previous, play, pause, stop, next; **position bar** with seeking
   in blocks; elapsed / remaining time as dot-matrix (pixel LCD) digits
 - **Volume**: the device's step as the Linn shows it plus the dB it works out

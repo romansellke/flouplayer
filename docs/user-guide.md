@@ -229,6 +229,78 @@ HTML5 audio. No UPnP renderer is needed, which is handy for testing.
 - If the server offers several variants of a track, the app picks one it can
   play directly. Auto-advance skips tracks it can't play at all.
 
+### AirPlay speakers
+
+Flou Player has no AirPlay output device of its own, but Linux can offer an
+AirPlay speaker (AirPort Express, HomePod, an AirPlay amplifier, ...) as an
+ordinary sound output. Choose it in the system's sound settings, and
+**This computer (local speakers)** plays there. Flou Player itself does
+nothing special for this, so everything from [Local playback](#local-playback)
+applies.
+
+With **PipeWire** (Linux Mint 22, Ubuntu 22.10 and later, Arch Linux), the
+speakers on the network can be found automatically. Create
+`~/.config/pipewire/pipewire.conf.d/raop-discover.conf`:
+
+```
+context.modules = [
+    { name = libpipewire-module-raop-discover }
+]
+```
+
+and restart PipeWire (or log out and in again):
+
+```
+systemctl --user restart pipewire pipewire-pulse
+```
+
+Each AirPlay speaker then shows up as an output in the sound settings
+(`pactl list short sinks` lists them as `raop_sink...`). Finding them needs
+the `avahi-daemon` running.
+
+If a speaker isn't found, or should always be there under a fixed name, it can
+be added by its address instead, in the same file (example for an AirPort
+Express; replace the IP address and names with your own):
+
+```
+context.modules = [
+    { name = libpipewire-module-raop-sink
+      args = {
+          raop.ip = "192.168.1.50"
+          raop.port = 7000
+          raop.name = "AirPort Express"
+          raop.hostname = "AirPort-Express"
+          raop.transport = "udp"
+          raop.encryption.type = "auth_setup"
+          raop.audio.codec = "PCM"
+          node.description = "AirPort Express"
+      }
+    }
+]
+```
+
+Give the speaker a fixed IP address in the router, or this entry stops
+working when the address changes. With **PulseAudio** instead of PipeWire
+(e.g. Linux Mint 21), install `pulseaudio-module-raop` and load
+`module-raop-discover` (`pactl load-module module-raop-discover`).
+
+Good to know:
+
+- This is AirPlay 1: the sound reaches the speaker as **44.1 kHz / 16 bit**.
+  Hi-res tracks are converted down on the way.
+- The speaker plays about **two seconds behind**, so the position bar and
+  the time run ahead of what you hear, and pause and seeking take a moment to
+  be heard.
+- Flou Player's volume slider and the volume of the AirPlay output in the
+  system both apply.
+- As with all local playback, the next track only starts while Flou Player is
+  open, and Radio and TIDAL don't play there.
+- If no sound arrives, a firewall on the computer may be blocking it: finding
+  the speakers needs mDNS (UDP port 5353), and the speaker answers over UDP.
+- A **Linn** device also accepts AirPlay, but choose it directly as the output
+  device instead: then it plays the original files, gapless and in full
+  quality.
+
 ## Concert mode
 
 For a TV or a screen across the room: the **Concert mode** icon (first icon in
