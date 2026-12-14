@@ -509,6 +509,31 @@ def test_a_track_with_several_artists_is_listed_under_each_of_them(page, api):
     assert page.text_content("[data-item=m1] td.artist") == "al.so, Moses Yoofee, Robi"
 
 
+def test_covers_can_be_shown_in_their_original_shape(page, api):
+    # #125: off by default (the square is filled); the option shows the whole picture and is remembered
+    tracks = [
+        dict(track(1, album="Wide", album_artist="Band"), id="c1", album_art="http://x/wide.jpg"),
+        dict(track(2, album="Bare", album_artist="Band"), id="c2"),  # no cover: keeps its placeholder
+    ]
+    api.routes["library/cached"] = {"tracks": tracks, "count": len(tracks), "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    size = "sel => getComputedStyle(document.querySelector(sel)).backgroundSize"
+    wide, bare = "[data-album^='Wide'] .cover", "[data-album^='Bare'] .cover"
+    assert page.evaluate(size, wide) == "cover" and not page.is_checked("#coverShapeToggle")
+    page.click("#keysBtn")
+    page.check("#coverShapeToggle")
+    assert page.evaluate(size, wide) == "contain" and page.evaluate(size, bare) == "cover"
+    assert page.evaluate("localStorage.getItem('flou_cover_shape')") == "original"
+    page.reload()
+    page.wait_for_selector(".album")
+    assert page.evaluate(size, wide) == "contain" and page.is_checked("#coverShapeToggle")
+    page.click("#keysBtn")
+    page.uncheck("#coverShapeToggle")
+    assert page.evaluate(size, wide) == "cover" and page.evaluate("localStorage.getItem('flou_cover_shape')") is None
+
+
 # ---------- quality filter ----------
 
 

@@ -163,6 +163,11 @@ iTunes-style column browser and instant searching across everything.
 - **Covers slider:** scales the album covers (remembered). Clicking any cover
   -- in the list or in Now Playing -- opens it full size (click or Esc to
   close).
+- **Cover shape:** covers fill their square, so a cover that isn't square is
+  cut off at the edges. **Keyboard shortcuts** → **Covers** → **Show covers in
+  their original shape** shows such a cover whole instead, with room beside or
+  above it (remembered; off by default). This applies to the album list, Live
+  browsing, the queue, Now Playing and Concert mode.
 - **Album Artist** stands next to the cover, with the album title and year
   (for an album without that tag, the artist if all its tracks share one).
 - **Columns button:** toggles Quality, Bitrate, Time, Artist, Genre and Year

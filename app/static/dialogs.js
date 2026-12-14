@@ -1,4 +1,4 @@
-// Dialogs and overlays: metadata inspector (right-click), About, cover size and the full-size cover.
+// Dialogs and overlays: metadata inspector (right-click), About, cover size and shape and the full-size cover.
 // (Classic script: shares one global scope with the other files, loaded in the order given in index.html.)
 
 // ---------- Metadata inspector (right-click a track or an album) ----------
@@ -92,7 +92,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('#aboutModal').classList.add('hidden');
 });
 
-// ---------- Cover size + full-size cover view ----------
+// ---------- Cover size and shape + full-size cover view ----------
 function applyCoverSize(px) {
   const c = $('#content');
   c.style.setProperty('--cover', px + 'px');
@@ -113,6 +113,27 @@ $('#coverSize').oninput = (e) => {
     localStorage.setItem('flou_cover_size', v);
   } catch (x) {}
 };
+// Covers in their original shape (#125): a cover that isn't square is shown whole, with room beside or above
+// it, instead of filling the square and being cut off at the edges. Off by default, kept in this browser.
+function applyCoverShape(original) {
+  if (original) document.documentElement.dataset.covers = 'original';
+  else delete document.documentElement.dataset.covers;
+  $('#coverShapeToggle').checked = original;
+}
+(function () {
+  let on = false;
+  try {
+    on = localStorage.getItem('flou_cover_shape') === 'original';
+  } catch (e) {}
+  applyCoverShape(on);
+})();
+$('#coverShapeToggle').addEventListener('change', (e) => {
+  applyCoverShape(e.target.checked);
+  try {
+    if (e.target.checked) localStorage.setItem('flou_cover_shape', 'original');
+    else localStorage.removeItem('flou_cover_shape');
+  } catch (x) {}
+});
 function openCover(el, caption) {
   const m = /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage || '');
   if (!m) return;

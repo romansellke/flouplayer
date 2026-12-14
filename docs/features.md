@@ -38,7 +38,8 @@ explains each point in detail.
 
 **In both modes**
 - **Quality filter**: Hi-Res, CD quality, Lossless, Lossy
-- Album covers with adjustable size; click for full size
+- Album covers with adjustable size; click for full size; optionally in their original shape
+  instead of filled into a square
 - Selectable track columns: Quality (sample rate / bit depth), Bitrate, Time,
   Artist, Genre, Year
 - **Now Playing** marker and button (Ctrl/⌘+L) that finds the playing track,
