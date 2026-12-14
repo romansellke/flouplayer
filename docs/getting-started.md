@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- Linux (tested target: Linux Mint; also works on Arch Linux).
+- Linux (tested target: Linux Mint; also works on Arch Linux and on the KDE
+  Plasma desktop).
 - Python 3 with `venv`, and internet access for the one-time setup.
 - A UPnP/DLNA media server (e.g. MinimServer) and, for network playback, a
   Linn/OpenHome output device. Neither is required on the same machine as

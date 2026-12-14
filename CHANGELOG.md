@@ -6,6 +6,8 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-14
+
 ### Added
 - **Covers in their original shape** (#125): covers fill their square, which cuts a cover that isn't square off at
   the edges. *Keyboard shortcuts → Covers → Show covers in their original shape* shows it whole instead, with room
@@ -16,6 +18,7 @@ All notable changes to Flou Player are documented here. The format follows
   header in Live browsing*; off by default.
 
 ### Changed
+- Docs: Flou Player also runs on the **KDE Plasma** desktop.
 - Docs: **AirPlay speakers** -- how to play "This computer" on an AirPlay speaker (AirPort Express, HomePod, ...)
   that PipeWire offers as a sound output, found on the network automatically or added by its address, and what
   to expect (44.1 kHz / 16 bit, about two seconds delay). See the user guide, *AirPlay speakers*.
@@ -613,7 +616,8 @@ the OpenHome queue tab; a position/seek bar and a live dB volume readout; a
 Diagnostics log and About dialog; 17 colour themes; installable Linux app
 packaging; and the GPL-3.0-or-later license.
 
-[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.23.1...HEAD
+[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/romansellke/flouplayer/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/romansellke/flouplayer/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/romansellke/flouplayer/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/romansellke/flouplayer/compare/v0.21.1...v0.22.0
