@@ -84,6 +84,17 @@ function liveCrumbs() {
     )
     .join('<span class="sep">›</span>');
 }
+// The artist header (#126, an option): a folder with a picture of its own that holds more folders -- an artist
+// with an artist picture, from a server that has them -- shows the picture and its name at the top, over a
+// blurred, darkened enlargement of the picture, like the Linn app. Not for an album (its cover is shown with the
+// tracks), nor for search results. `folders`: how many folders the open folder holds.
+function liveHeader(top, folders) {
+  if (!artistHeaderOn() || !top.art || top.search != null) return ''; // dialogs.js
+  const cls = (top.cls || '').toLowerCase();
+  if (cls.startsWith('object.container.album')) return '';
+  if (!folders && !cls.startsWith('object.container.person')) return '';
+  return `<div class="livehead" data-name="${esc(top.title)}"><div class="livehead-bg" ${cover(top.art)}></div><div class="cover round" ${cover(top.art)} title="Show picture"></div><div class="livehead-name">${esc(top.title)}</div></div>`;
+}
 function renderLive() {
   const c = $('#content');
   if (!live.stack.length) return;
@@ -134,7 +145,8 @@ function renderLive() {
     !conts.length && !tracks.length
       ? `<div class="empty">${q || $('#qualityFilter').value ? 'Nothing matches the search or filter.' : live.stack[live.stack.length - 1].search != null ? 'Nothing found on the server.' : 'This folder is empty.'}</div>`
       : '';
-  c.innerHTML = `<div class="crumbs">${liveCrumbs()}</div>${cards ? `<div class="livegrid">${cards}</div>` : ''}${entries.map(albumHtml).join('')}${more}${empty}`;
+  const head = liveHeader(live.stack[live.stack.length - 1], live.containers.length);
+  c.innerHTML = `<div class="crumbs">${liveCrumbs()}</div>${head}${cards ? `<div class="livegrid">${cards}</div>` : ''}${entries.map(albumHtml).join('')}${more}${empty}`;
 }
 $('#content').addEventListener('click', (e) => {
   if (!isLive()) return;
@@ -143,7 +155,7 @@ $('#content').addEventListener('click', (e) => {
     const x = live.containers.find((k) => k.id === card.dataset.cid);
     if (x) {
       $('#search').value = '';
-      liveOpen([...live.stack, { id: x.id, title: x.title }]);
+      liveOpen([...live.stack, { id: x.id, title: x.title, art: x.album_art || '', cls: x.class || '' }]);
     }
     return;
   }

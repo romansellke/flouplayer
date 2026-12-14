@@ -42,7 +42,7 @@ on other hardware.
 | Window settings (title bar, start maximized, graphics card) | `~/.cache/flou_player/window.json` |
 | Crash log | `~/.cache/flou_player/crash.log` |
 | Installed app | `~/.local/share/flou-player` |
-| Window settings (theme, visible columns, cover size and shape, Live/Library choice, collapsed browser, folded Radio search bar, chosen media server and output device) | the app window's web profile under `~/.local/share/flou-player/webview` |
+| Window settings (theme, visible columns, cover size and shape, artist header, Live/Library choice, collapsed browser, folded Radio search bar, chosen media server and output device) | the app window's web profile under `~/.local/share/flou-player/webview` |
 
 ## Device events
 
