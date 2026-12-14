@@ -370,8 +370,9 @@ function esc(v = '') {
 function cssUrl(uri) {
   return String(uri).replace(/['"\\()\s]/g, (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
 }
+// data-art marks a cover that has an image (the CSS for covers in their original shape, #125, needs it).
 function cover(uri) {
-  return uri ? `style="background-image:url('${esc(cssUrl(uri))}')"` : '';
+  return uri ? `style="background-image:url('${esc(cssUrl(uri))}')" data-art` : '';
 }
 
 // ---------- Interface zoom ----------

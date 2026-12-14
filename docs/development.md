@@ -17,7 +17,7 @@ file. Keep that order in mind when you move code between files.
 | --- | --- |
 | `core.js` | State, the diagnostics log, the API helper, small helpers (toast, busy button, escaping, ...) |
 | `devices.js` | Device search and the media server / output device dropdowns |
-| `dialogs.js` | Metadata inspector, About, cover size and the full-size cover |
+| `dialogs.js` | Metadata inspector, About, cover size and shape and the full-size cover |
 | `library.js` | The cached library: scan, columns, column browser, type-ahead, album list, search |
 | `playback.js` | Local audio, playing a track, jump to the playing track, transport buttons, volume, position bar, position polling |
 | `queue.js` | The device queue (OpenHome Playlist) |

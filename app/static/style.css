@@ -1346,6 +1346,27 @@ button.crumb:hover {
 #coverSize {
   width: 80px;
 }
+/* Covers in their original shape (#125, Keyboard shortcuts dialog): the whole picture in the square, with room
+   beside or above a cover that isn't square, instead of filling the square and cutting the rest off. Only where
+   there is a picture: an empty cover keeps its placeholder, and TIDAL's round artist pictures stay round.
+   No rounded corners or shadow then: they would belong to the square, not to the picture. */
+:root[data-covers='original'] .cover[data-art]:not(.round),
+:root[data-covers='original'] .qtable .qcover div[data-art],
+:root[data-covers='original'] .lcdcover,
+:root[data-covers='original'] .c-cover:not(.nocover) {
+  background-color: transparent;
+  background-size: contain;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* ... and next to the text that goes with it: down on the title under it, up level with the title beside it */
+:root[data-covers='original'] .livecard .cover[data-art],
+:root[data-covers='original'] #content.bigcovers .albuminfo .cover[data-art] {
+  background-position: left bottom;
+}
+:root[data-covers='original'] #content:not(.bigcovers) .albuminfo .cover[data-art] {
+  background-position: center top;
+}
 .lightbox {
   position: fixed;
   inset: 0;

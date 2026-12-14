@@ -6,6 +6,11 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Covers in their original shape** (#125): covers fill their square, which cuts a cover that isn't square off at
+  the edges. *Keyboard shortcuts → Covers → Show covers in their original shape* shows it whole instead, with room
+  beside or above it, in the album list, Live browsing, the queue, Now Playing and Concert mode. Off by default.
+
 ### Changed
 - Docs: **AirPlay speakers** -- how to play "This computer" on an AirPlay speaker (AirPort Express, HomePod, ...)
   that PipeWire offers as a sound output, found on the network automatically or added by its address, and what
