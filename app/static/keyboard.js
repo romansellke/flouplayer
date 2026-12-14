@@ -4,6 +4,7 @@
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
     e.preventDefault();
+    if (currentTab() !== 'library') showTab('library'); // the search is in the head of Live / Library (queue.js)
     $('#search').focus();
   }
 });

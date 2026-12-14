@@ -104,18 +104,19 @@ Everything above works the same; a few differences to Ubuntu/Mint:
 ## First start
 
 1. Start the app. It opens in its own window.
-2. Click **Search devices**, then pick your media server and your output
-   device from the two dropdowns. The output list always includes
-   **This computer (local speakers)**.
+2. The device menu opens at the bottom left. Click **Search devices**, then
+   pick your media server and your output device. The output list always
+   includes **This computer (local speakers)**. Later the menu opens from the
+   device chip at the left of the status line.
 3. In **Live** mode (the default) the server's top level appears right away --
-   click through the folders. In **Cached** mode click **Load library** to
+   click through the folders. In **Library** mode click **Load library** to
    scan the whole server once.
 4. Double-click a track to play it.
 
 Flou Player remembers your media server and output device. The next time you
 start it, it reconnects to them by itself and selects them again -- no new
 search needed. If they don't answer (for example you changed network), it
-searches once automatically. **Search devices** is still there to refresh the
-list or to pick other devices.
+searches once automatically. **Search devices** in the device menu (the chip at
+the bottom left) is still there to refresh the list or to pick other devices.
 
 Continue with the [User guide](user-guide.md).

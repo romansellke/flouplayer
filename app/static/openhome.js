@@ -126,12 +126,14 @@ async function loadPins() {
   }
   updateDevTools();
 }
-// The toolbar group next to the output device (standby, source dropdown, pins button) shows only when one of them has something to offer.
+// The group under the output device in the device menu (standby, source dropdown, pins button) shows only when one
+// of them has something to offer. The device chip shows on / standby.
 function updateDevTools() {
   $('#devTools').classList.toggle(
     'hidden',
     ['#powerBtn', '#sourceSel', '#pinsBox'].every((s) => $(s).classList.contains('hidden')),
   );
+  drawDevChip(); // devices.js
 }
 function setPinMenu(open) {
   $('#pinList').classList.toggle('hidden', !open);

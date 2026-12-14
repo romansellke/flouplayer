@@ -9,8 +9,9 @@
 - A search that takes long (a device that doesn't answer, e.g. after a
   network outage) gives up on it after about 15 seconds; **Cancel search**
   stops it at once.
-- Click **Search devices** again; the Diagnostics dialog (pulse icon in
-  the status line) logs what was found.
+- Click **Search devices** again (in the device menu: the device chip at the
+  bottom left); the Diagnostics dialog (pulse icon in the status line) logs
+  what was found.
 
 ## A device is found but nothing plays (Marantz, Denon/HEOS, Sonos, ...)
 

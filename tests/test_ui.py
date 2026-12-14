@@ -41,7 +41,14 @@ def picker_labels(page):
                               document.querySelector('#renderer + .picker .picker-btn').textContent.trim()]""")
 
 
+def open_devices(page):
+    """The device pickers, the device search and the device controls are in the menu of the status bar's device chip."""
+    if not page.is_visible("#devMenu"):
+        page.click("#devChip")
+
+
 def pick(page, which, nth):
+    open_devices(page)
     page.click(f"#{which} + .picker .picker-btn")
     page.click(f"#{which} + .picker .picker-menu li:nth-child({nth})")
 
@@ -64,12 +71,14 @@ def test_the_chosen_devices_are_remembered_and_shown(page, api):
     )
     restored = [[]]
     open_app(page)
+    open_devices(page)
     page.click("#discover")
     page.wait_for_function("document.querySelectorAll('#server option').length > 1")
     pick(page, "server", 2)
     pick(page, "renderer", 3)
     assert picker_labels(page) == ["Music Server · MinimServer", "Linn · Majik"]
 
+    open_devices(page)
     page.click("#discover")  # searching again must not reset the choice
     page.wait_for_timeout(300)
     assert picker_labels(page) == ["Music Server · MinimServer", "Linn · Majik"]
@@ -85,6 +94,60 @@ def test_the_chosen_devices_are_remembered_and_shown(page, api):
     assert not any("discover" in r for r in api.requests)
     pick(page, "server", 2)
     assert picker_labels(page)[0] == "Music Server · MinimServer"
+
+
+def test_the_devices_are_chosen_in_the_menu_of_the_status_bar(page, api):
+    # first start: nothing chosen, so the chip is highlighted and its menu is open
+    api.routes.update({"discover": {"devices": [SERVER, PLAYER]}, "browse": browse({"0": []})})
+    open_app(page)
+    page.wait_for_selector("#devMenu:not(.hidden)")
+    assert "unset" in page.get_attribute("#devChip", "class")
+    assert page.inner_text("#devChip") == "Choose a media server and an output device"
+    page.keyboard.press("Escape")  # Esc closes it, the chip opens it again
+    assert not page.is_visible("#devMenu") and page.get_attribute("#devChip", "aria-expanded") == "false"
+    page.click("#devChip")
+    page.click("#discover")
+    pick(page, "server", 2)
+    pick(page, "renderer", 3)
+    assert page.is_visible("#devMenu")  # stays open while you work in it
+    chip = page.inner_text("#devChip")
+    assert "Music Server · MinimServer" in chip and "Linn · Majik" in chip
+    assert "unset" not in page.get_attribute("#devChip", "class")
+    page.click("#content")  # a click elsewhere closes it
+    assert not page.is_visible("#devMenu")
+
+
+def test_with_the_remembered_devices_back_the_device_menu_stays_closed(page, api):
+    start_live(page, api, TREE)
+    assert not page.is_visible("#devMenu")
+    assert page.inner_text("#devChip").startswith("Music Server · MinimServer")
+    assert page.inner_text("#breadcrumb") == "Live browsing"  # the server is named by the chip, not twice
+
+
+def test_search_queue_and_library_buttons_have_their_own_places(page, api):
+    tracks = [htrack(1, album="One", album_artist="AA", artist="X")]
+    api.routes["library/cached"] = {"tracks": tracks, "count": 1, "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    page.keyboard.press("Escape")  # the device menu (nothing chosen)
+    # the search in the head of the Library, the queue as a view icon next to Live and Library
+    assert page.evaluate("!!document.querySelector('#search').closest('.sectionhead')")
+    assert page.evaluate("document.querySelector('#tabQueue').parentElement.className") == "modes"
+    # with a library loaded, Load library (again) and Clear library are in the ⋯ menu
+    assert not page.is_visible("#loadLibrary") and not page.is_visible("#clearLibrary")
+    page.click("#libMore")
+    assert page.is_visible("#libReload") and page.is_visible("#clearLibrary") and page.is_visible("#colToggle")
+    page.click("#colToggle")  # Columns opens its own menu in place of the ⋯ menu
+    assert page.is_visible("#colMenu") and not page.is_visible("#libMoreMenu")
+    # Ctrl+F from another view goes back to the search
+    page.click("#healthBtn")
+    page.keyboard.press("Control+f")
+    assert page.evaluate("document.activeElement.id") == "search" and page.is_visible("#search")
+    # in Live mode the ⋯ menu has only Columns
+    page.click("#tabLive")
+    page.click("#libMore")
+    assert page.is_visible("#colToggle") and not page.is_visible("#clearLibrary")
 
 
 def test_if_remembered_devices_dont_come_back_the_app_searches_once(page, api):
@@ -195,6 +258,7 @@ def test_the_cover_shows_the_album_artist_and_the_artist_column_is_optional(page
         ".albuminfo .albumartist"
     )  # not inner_text: .album uses content-visibility, so it is empty until first painted == "The Band"
     assert page.query_selector("td.artist") is None  # hidden by default
+    page.click("#libMore")
     page.click("#colToggle")
     labels = page.eval_on_selector_all(
         "#colMenu label", "ls => ls.map(l => l.textContent.trim() + ':' + l.querySelector('input').checked)"
@@ -403,8 +467,9 @@ def test_device_controls_appear_only_for_an_openhome_device(page, api):
     assert not page.is_visible("#devTools")
     select_renderer(page)
     page.wait_for_selector("#pinsBox:not(.hidden)")
-    # next to the output device in the toolbar, not in the header
-    assert page.evaluate("document.querySelector('#devTools').parentElement.className") == "toolbar"
+    # under the output device in the device menu, not in the header
+    assert page.evaluate("document.querySelector('#devTools').parentElement.id") == "devMenu"
+    open_devices(page)
     assert page.is_visible("#sourceSel") and page.is_visible("#powerBtn") and page.is_visible("#muteBtn")
     assert page.input_value("#sourceSel") == "1"
     assert page.inner_text("#npQuality") == "FLAC · 44.1 kHz · 16 bit · 1011 kbps"
@@ -554,6 +619,7 @@ def test_a_track_with_several_artists_is_listed_under_each_of_them(page, api):
     page.click("#artists li[data-v='Robi']")
     albums = page.eval_on_selector_all(".album .albumtitle", "ts => ts.map(t => t.textContent)")
     assert albums == ["portunes (1)", "Other (1)"]  # only the track with Robi, not the whole album
+    page.click("#libMore")
     page.click("#colToggle")
     page.check("#colMenu input[data-col=artist]")
     assert page.text_content("[data-item=m1] td.artist") == "al.so, Moses Yoofee, Robi"
@@ -1081,6 +1147,7 @@ def test_clear_library_empties_the_list_and_deletes_the_cache(page, api):
     open_app(page)
     page.wait_for_selector(".album")
     page.on("dialog", lambda d: d.accept())
+    page.click("#libMore")
     page.click("#clearLibrary")
     page.wait_for_function("!document.querySelector('.album')")
     assert "cleared" in page.inner_text("#breadcrumb").lower()
@@ -1358,13 +1425,16 @@ def test_a_device_search_that_hangs_can_be_cancelled(page, api):
     page.evaluate("""() => { const real = window.fetch; window.hang = true;
         window.fetch = (url, opt) => !(window.hang && String(url).includes('/api/discover')) ? real(url, opt)
           : new Promise((_, rej) => opt.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError')))) }""")
+    open_devices(page)
     page.click("#discover")
     assert "Cancel search" in page.inner_text("#discover")
+    open_devices(page)
     page.click("#discover")  # the same button cancels
     page.wait_for_function("document.querySelector('#discover').textContent === 'Search devices'")
     assert page.evaluate("logEntries.some(e => e.msg === 'Device search cancelled' && e.level === 'info')")
     assert not page.evaluate("logEntries.some(e => e.level === 'error')")  # a cancel is not an error
     page.evaluate("window.hang = false")
+    open_devices(page)
     page.click("#discover")  # and searching works again afterwards
     page.wait_for_function("document.querySelectorAll('#server option').length > 1")
 
@@ -1703,6 +1773,7 @@ def test_a_new_device_search_keeps_the_open_folder_and_the_chosen_devices(page, 
     page.wait_for_selector("[data-cid=alb1]")
     api.routes["discover"] = {"devices": [SERVER, SERVER2, PLAYER]}
     before = len([r for r in api.requests if "browse" in r])
+    open_devices(page)
     page.click("#discover")
     page.wait_for_function("document.querySelector('#server').options.length === 3")
     page.wait_for_timeout(200)

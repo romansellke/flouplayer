@@ -20,10 +20,12 @@ function libMode() {
   }
 }
 
+const NO_SERVER_HTML =
+  '<div class="empty">Choose a media server in the device menu at the bottom left.<br><button type="button" class="btn-link" data-open-devices>Devices</button></div>';
 async function liveOpen(stack) {
   const server = $('#server').value;
   if (!server) {
-    $('#content').innerHTML = '<div class="empty">Search for devices, then select a media server.</div>';
+    $('#content').innerHTML = NO_SERVER_HTML;
     return;
   }
   const seq = ++live.seq;
@@ -130,7 +132,7 @@ function renderLive() {
     .filter(Boolean)
     .join(' · ');
   document.querySelector('#libTitle').textContent = live.stack[live.stack.length - 1].title;
-  $('#breadcrumb').textContent = 'Live · ' + ($('#server').selectedOptions[0]?.textContent || '');
+  $('#breadcrumb').textContent = 'Live browsing'; // the media server is named by the device chip next to it
   const cards = conts
     .map(
       (x) =>
@@ -237,7 +239,7 @@ function setLibMode(mode, save = true) {
       state.currentPlaylist = [];
       $('#count').textContent = '';
       $('#breadcrumb').textContent = 'Live';
-      $('#content').innerHTML = '<div class="empty">Search for devices, then select a media server.</div>';
+      $('#content').innerHTML = NO_SERVER_HTML;
     }
   } else {
     live.seq++;

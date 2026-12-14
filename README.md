@@ -79,8 +79,9 @@ cd flouplayer
 ```
 
 or, from source: `./run.command`. Computer, media server and output device
-must be on the same local network. Then click **Search devices**, pick a
-media server and an output device, and double-click a track.
+must be on the same local network. Then click **Search devices** in the device
+menu at the bottom left, pick a media server and an output device, and
+double-click a track.
 
 ## Documentation
 

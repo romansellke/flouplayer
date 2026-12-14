@@ -689,17 +689,132 @@ input[type='range']:hover::-webkit-slider-thumb {
 }
 
 /* ---------- Toolbar ---------- */
-.toolbar {
+/* ---------- Devices: the chip at the left of the status bar and its menu ----------
+   The media server and output device are chosen once and remembered, so they live in a menu that opens upwards
+   from the status bar, with the device's own controls (source, pins, standby) and the device search. */
+.statusbar {
+  position: relative;
+}
+.devchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  margin-left: -6px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.devchip:hover,
+.devchip[aria-expanded='true'] {
+  border-color: var(--line-strong);
+  background: var(--card);
+  color: var(--text);
+}
+/* nothing chosen yet (the first start): impossible to miss */
+.devchip.unset,
+.devchip.unset:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.devchip svg {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+.devchip .devname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.devchip .sep {
+  color: var(--faint);
+}
+.devchip .chev {
+  width: 9px;
+  height: 9px;
+  opacity: 0.7;
+}
+/* on / in standby, where the output device tells */
+.devchip .devdot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+.devchip .devdot.standby {
+  background: var(--faint);
+}
+.devmenu {
+  position: absolute;
+  left: 8px;
+  bottom: calc(100% + 6px);
+  z-index: 60;
+  width: min(400px, calc(100vw - 16px));
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 20px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  white-space: normal;
+}
+.devmenu.hidden {
+  display: none;
+}
+.devmenu h5 {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.devmenu h5:first-child {
+  margin-top: 0;
+}
+.devmenu h5:has(+ .devtools.hidden) {
+  display: none;
+}
+.devmenu > .picker,
+.devmenu > .devtools {
+  flex: 0 0 auto;
+}
+.devmenu > .devtools {
+  display: flex;
+  gap: 6px;
   align-items: center;
 }
-.toolbar button,
+/* the dropdowns open upwards too: below the menu there is only the status bar */
+.devmenu .picker-menu,
+.devmenu .pinmenu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.devmenu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.devmenu-foot .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.devmenu button,
 button.btn {
   flex: 0 0 auto;
   border: 1px solid var(--line);
@@ -713,21 +828,21 @@ button.btn {
     opacity 0.15s,
     transform 0.05s;
 }
-.toolbar button:hover,
+.devmenu button:hover,
 button.btn:hover {
   background: var(--hover);
   border-color: var(--muted);
 }
-.toolbar button:active,
+.devmenu button:active,
 button.btn:active {
   transform: translateY(1px);
 }
-.toolbar button:disabled {
+.devmenu button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.toolbar select {
+.devmenu select {
   flex: 1 1 200px;
   min-width: 140px;
   border: 1px solid var(--line);
@@ -739,7 +854,7 @@ button.btn:active {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.toolbar select:hover {
+.devmenu select:hover {
   border-color: var(--muted);
 }
 
@@ -754,9 +869,9 @@ button.btn:active {
   min-width: 140px;
   display: flex;
 }
-/* .toolbar prefix: must beat the filled ".toolbar button" action style --
+/* .devmenu prefix: must beat the filled ".devmenu button" action style --
    pickers keep the outlined look so they read as choices, not actions */
-.toolbar .picker-btn {
+.devmenu .picker-btn {
   flex: 1;
   display: flex;
   align-items: center;
@@ -772,13 +887,13 @@ button.btn:active {
   background: var(--bg) var(--chevron) no-repeat right 12px center;
   transition: border-color 0.15s;
 }
-.toolbar .picker-btn:hover,
-.toolbar .picker-btn:focus {
+.devmenu .picker-btn:hover,
+.devmenu .picker-btn:focus {
   border-color: var(--muted);
   outline: none;
   opacity: 1;
 }
-.toolbar .picker-btn:active {
+.devmenu .picker-btn:active {
   transform: none;
 }
 .picker-btn:focus-visible {
@@ -856,6 +971,13 @@ button.btn:active {
   flex: 1 1 440px;
   min-width: 0;
 }
+/* in the head of the Library (and Live) view, next to the title */
+.sectionhead .libtools {
+  flex: 1 1 240px;
+  max-width: 420px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .libtools .hidden {
   display: none;
 }
@@ -900,8 +1022,7 @@ button.btn:active {
 .libbtns:not(:has(button:not(.hidden))) {
   display: none;
 }
-#search,
-.toolbar input[type='text'] {
+#search {
   flex: 1 1 160px;
   min-width: 0;
   border-radius: var(--radius);
@@ -917,7 +1038,7 @@ button.btn:active {
   color: var(--muted);
 }
 /* × at the right end of the search field */
-.toolbar .searchclear {
+.libtools .searchclear {
   flex: 0 0 auto;
   width: 26px;
   height: 26px;
@@ -933,7 +1054,7 @@ button.btn:active {
   line-height: 1;
   z-index: 1;
 }
-.toolbar .searchclear:hover {
+.libtools .searchclear:hover {
   color: var(--text);
   background: var(--hover);
 }
@@ -1205,6 +1326,43 @@ select.btn-link {
   text-align: left;
   color: var(--text);
 }
+/* ⋯ in the Library head: the rarely used Load library (again), Clear library and Columns */
+.moremenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.moremenu.hidden {
+  display: none;
+}
+.moremenu button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.moremenu button:hover {
+  background: var(--hover);
+}
+#libMore {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
 .colmenu.hidden {
   display: none;
 }
@@ -1215,6 +1373,7 @@ select.btn-link {
   font-size: 12.5px;
 }
 html[data-libmode='live'] .libbtns,
+html[data-libmode='live'] .libonly,
 html[data-libmode='live'] #libChanged,
 html[data-libmode='live'] .facets,
 html[data-libmode='live'] #facetToggle {
@@ -1546,7 +1705,6 @@ button.crumb:hover {
 }
 @media (max-width: 640px) {
   header,
-  .toolbar,
   .sectionhead,
   .album {
     padding-left: 12px;
@@ -1915,35 +2073,26 @@ button.crumb:hover {
 }
 
 /* ---------- Tabs + Queue view ---------- */
-.toolbar .tab {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  padding: 6px 14px;
-  border-radius: var(--radius);
-  border-bottom: 2px solid transparent;
+/* Queue: a view icon next to Live and Library, with the number of tracks */
+#tabQueue {
+  position: relative;
 }
-.toolbar .tab:hover:not(:disabled) {
-  background: var(--hover);
-  color: var(--text);
-}
-.toolbar .tab.active,
-.toolbar .tab.active:hover:not(:disabled) {
-  background: var(--accent) !important;
-  color: var(--on-accent);
-  font-weight: 600;
-  border-bottom-color: var(--accent);
-}
-.toolbar .tab:disabled {
-  opacity: 0.4;
+#tabQueue:disabled {
+  opacity: 0.35;
   cursor: default;
 }
-/* Queue is a different kind of view (the device's playlist), so a divider sets it apart from Live / Library */
-.toolbar #tabQueue {
-  position: relative;
+#tabQueue:disabled:hover {
+  background: none;
+  color: var(--muted);
+}
+#tabQueue .badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 14px;
+  line-height: 14px;
+  padding: 0 4px;
+  font-size: 9px;
 }
 main[data-tab='queue'] > .facets,
 main[data-tab='queue'] > .albums:not(#queueView) {
@@ -2123,19 +2272,19 @@ button.busy {
 .devtools .hidden {
   display: none;
 }
-/* In the toolbar, next to the output device they belong to (.toolbar styles buttons/selects as filled controls) */
-.toolbar #sourceSel {
+/* In the device menu, under the output device they belong to (.devmenu styles buttons/selects as filled controls) */
+.devmenu #sourceSel {
   flex: 0 1 140px;
   min-width: 100px;
 }
-.toolbar .pinpicker > button,
-.toolbar #powerBtn {
+.devmenu .pinpicker > button,
+.devmenu #powerBtn {
   padding: 8px 11px;
 }
-.toolbar #powerBtn {
+.devmenu #powerBtn {
   color: var(--highlight);
 }
-.toolbar #powerBtn.standby {
+.devmenu #powerBtn.standby {
   color: var(--muted);
 }
 .transport button.nocap {
@@ -2146,13 +2295,13 @@ button.busy {
 .transport button[data-action='pause'].nocap {
   pointer-events: auto;
 }
-.toolbar .pin {
+.devmenu .pin {
   border: 0;
   background: none;
   padding: 4px 6px;
   font-weight: 400;
 }
-.toolbar .pin:hover {
+.devmenu .pin:hover {
   background: var(--hover);
   border-color: transparent;
 }
