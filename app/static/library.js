@@ -162,13 +162,9 @@ document.addEventListener('click', () => $('#colMenu').classList.add('hidden'));
 // can show its own possible values (with a correct count) without
 // restricting itself.
 function tracksExcluding(exceptKey) {
-  return state.tracks.filter(qualityMatch).filter((t) =>
-    FACET_ORDER.every((k) => {
-      const v = state.filters[k];
-      if (!v || k === exceptKey) return true;
-      return (t[k] || '') === v;
-    }),
-  );
+  return state.tracks
+    .filter(qualityMatch)
+    .filter((t) => FACET_ORDER.every((k) => k === exceptKey || facetMatch(t, k, state.filters[k])));
 }
 
 // countBy 'albums': shows the number of distinct ALBUMS (sensible for
@@ -178,11 +174,13 @@ function facetColumn(containerId, key, label, countBy) {
   const base = tracksExcluding(key);
   const perValue = new Map();
   for (const t of base) {
-    const v = t[key];
-    if (!v) continue;
-    if (!perValue.has(v)) perValue.set(v, countBy === 'albums' ? new Set() : 0);
-    if (countBy === 'albums') perValue.get(v).add(albumKey(t));
-    else perValue.set(v, perValue.get(v) + 1);
+    // a track with several artists is listed (and counted) under each of them
+    for (const v of facetValues(t, key)) {
+      if (!v) continue;
+      if (!perValue.has(v)) perValue.set(v, countBy === 'albums' ? new Set() : 0);
+      if (countBy === 'albums') perValue.get(v).add(albumKey(t));
+      else perValue.set(v, perValue.get(v) + 1);
+    }
   }
   const countOf = (v) => (countBy === 'albums' ? perValue.get(v).size : perValue.get(v));
   const values = [...perValue.keys()].sort((a, b) => a.localeCompare(b));
@@ -334,7 +332,7 @@ const SEARCH_FIELDS = ['title', 'artist', 'album_artist', 'album', 'genre', 'yea
 function currentlyFiltered() {
   const q = $('#search').value.trim().toLowerCase();
   return state.tracks
-    .filter((t) => FACET_ORDER.every((k) => !state.filters[k] || (t[k] || '') === state.filters[k]))
+    .filter((t) => FACET_ORDER.every((k) => facetMatch(t, k, state.filters[k])))
     .filter((t) => !q || SEARCH_FIELDS.some((k) => (t[k] || '').toLowerCase().includes(q)))
     .filter(qualityMatch);
 }

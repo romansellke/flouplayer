@@ -133,7 +133,7 @@ async function jumpToNowPlaying() {
       $('#qualityFilter').value = ''; // neither may hide the track
       state.filters = {
         album_artist: t.album_artist || '',
-        artist: t.album ? '' : t.artist || '',
+        artist: t.album ? '' : artistList(t)[0] || '',
         album: t.album || '',
         year: '',
       };

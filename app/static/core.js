@@ -257,10 +257,25 @@ function populateServerSelect(devs) {
 // import step, so replicating that here would just be guessing on top of
 // someone else's data.) If album_artist isn't tagged, the track simply
 // doesn't appear under any Album Artist entry, like any other empty field.
+// A track can have several artists (#127): the server sends them as a list ("artists"), and "artist" is that
+// list in one line for showing. Libraries scanned by older versions have only "artist".
+function artistList(t) {
+  const list = Array.isArray(t.artists) ? t.artists : t.artist ? [t.artist] : [];
+  return [...new Set(list.map((a) => String(a || '').trim()).filter(Boolean))];
+}
+// The values a track has for a column of the browser: for Artist one per artist, otherwise its one tag.
+function facetValues(t, key) {
+  return key === 'artist' ? t.artists || artistList(t) : [t[key] || ''];
+}
+// Does the track pass the browser's selection (an empty one passes everything)?
+function facetMatch(t, key, value) {
+  return !value || facetValues(t, key).includes(value);
+}
 function enrichTracks(tracks) {
   tracks.forEach((t) => {
     t.year = (t.date || '').match(/\d{4}/)?.[0] || '';
     t.artist = (t.artist || '').trim();
+    t.artists = artistList(t);
     t.album = (t.album || '').trim();
     t.genre = (t.genre || '').trim();
     t.album_artist = (t.album_artist || '').trim();
