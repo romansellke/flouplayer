@@ -16,6 +16,7 @@ All notable changes to Flou Player are documented here. The format follows
   header in Live browsing*; off by default.
 
 ### Changed
+- Docs: Flou Player also runs on the **KDE Plasma** desktop.
 - Docs: **AirPlay speakers** -- how to play "This computer" on an AirPlay speaker (AirPort Express, HomePod, ...)
   that PipeWire offers as a sound output, found on the network automatically or added by its address, and what
   to expect (44.1 kHz / 16 bit, about two seconds delay). See the user guide, *AirPlay speakers*.

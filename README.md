@@ -32,7 +32,7 @@ compatibility.*
 *The screenshots show an invented library: the artists, albums and covers are made up.*
 
 Flou Player runs on Linux (tested target: Linux Mint; also works on Arch
-Linux).
+Linux and on the KDE Plasma desktop).
 
 ## Highlights
 
