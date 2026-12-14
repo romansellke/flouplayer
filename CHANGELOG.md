@@ -11,6 +11,12 @@ All notable changes to Flou Player are documented here. The format follows
   that PipeWire offers as a sound output, found on the network automatically or added by its address, and what
   to expect (44.1 kHz / 16 bit, about two seconds delay). See the user guide, *AirPlay speakers*.
 
+### Fixed
+- **Several artists** (#127): a track tagged with more than one Artist showed only the first of them. All of them are
+  now shown, in tag order ("al.so, Moses Yoofee, Robi"), in the track list, Now Playing, the queue and Concert
+  mode; the column browser lists the track under each of its artists, and Library health compares their spellings
+  one by one. A library scanned before needs *Load library* once to pick up the other artists.
+
 ## [0.23.1] - 2026-12-05
 
 ### Fixed

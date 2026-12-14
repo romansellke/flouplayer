@@ -482,6 +482,33 @@ def test_albums_are_ordered_by_album_artist_then_album(page, api):
     assert albums == ["Beta", "Zed", "Loner", "Alpha", "Nobody"]
 
 
+def test_a_track_with_several_artists_is_listed_under_each_of_them(page, api):
+    # #127: the Artist column lists every artist of a track, and choosing one shows its albums
+    def t(i, album, artists, album_artist="al.so"):
+        x = dict(track(i, album=album, album_artist=album_artist, artist=", ".join(artists)), id=f"m{i}")
+        x["artists"] = artists
+        return x
+
+    tracks = [
+        t(1, "portunes", ["al.so", "Moses Yoofee", "Robi"]),
+        t(2, "portunes", ["al.so"]),
+        t(3, "Other", ["Robi"], album_artist="Robi"),
+        dict(track(4, album="Old scan", album_artist="X", artist="Solo"), id="m4"),  # cached before: no "artists"
+    ]
+    api.routes["library/cached"] = {"tracks": tracks, "count": len(tracks), "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    entries = page.eval_on_selector_all("#artists li", "ls => ls.map(l => l.textContent)")
+    assert entries == ["All Artists (4)", "al.so (1)", "Moses Yoofee (1)", "Robi (2)", "Solo (1)"]
+    page.click("#artists li[data-v='Robi']")
+    albums = page.eval_on_selector_all(".album .albumtitle", "ts => ts.map(t => t.textContent)")
+    assert albums == ["portunes (1)", "Other (1)"]  # only the track with Robi, not the whole album
+    page.click("#colToggle")
+    page.check("#colMenu input[data-col=artist]")
+    assert page.text_content("[data-item=m1] td.artist") == "al.so, Moses Yoofee, Robi"
+
+
 # ---------- quality filter ----------
 
 
@@ -933,6 +960,18 @@ def test_health_finds_split_albums_and_spelling_variants(page, api):
     assert [(x[2], x[3]) for x in r["split_aa"]] == [("Hits", 'also exists with Album Artist "The Band"')]
     names = [x[0] or x[1] for x in r["variant_names"]]
     assert any("Beatles" in n and "The Beatles" in n for n in names)
+
+
+def test_health_compares_each_artist_of_a_track_on_its_own(page, api):
+    open_app(page)
+    a = htrack(1, album="One", album_artist="AA", artist="al.so, Robi")
+    a["artists"] = ["al.so", "Robi"]
+    b = htrack(2, album="Two", album_artist="AA", artist="ROBI")
+    c = htrack(3, album="Three", album_artist="AA", artist="Robi, al.so")
+    c["artists"] = ["Robi", "al.so"]
+    r = analyze(page, [a, b, c])
+    # "ROBI" is a spelling of "Robi"; the two lines of the same artists in another order are not
+    assert [x[1] for x in r["variant_names"]] == ["ROBI  |  Robi"]
 
 
 def test_the_health_view_lists_the_findings_and_jumps_to_the_album(page, api):

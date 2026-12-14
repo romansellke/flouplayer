@@ -78,8 +78,13 @@ def artist_fields(node):
     role="AlbumArtist") -- some servers use that instead of (or as well
     as) a dedicated <upnp:albumArtist> element. Looking only for an
     element literally named "albumArtist" misses the role-based
-    convention entirely and silently returns nothing for every track."""
-    plain_artist = ""
+    convention entirely and silently returns nothing for every track.
+
+    A track can also have several artists (a file tagged with ARTIST more
+    than once, #127): the server then sends one upnp:artist per name, and
+    all of them are kept, in tag order and without repeats. Returns the
+    list of artists and the album artist."""
+    artists = []
     album_artist = ""
     for c in node.iter():
         name = local_name(c.tag)
@@ -89,11 +94,16 @@ def artist_fields(node):
                 if not album_artist:
                     album_artist = c.text or ""
             else:
-                if not plain_artist:
-                    plain_artist = c.text or ""
+                text = (c.text or "").strip()
+                if text and text not in artists:
+                    artists.append(text)
         elif name == "albumArtist" and not album_artist:
             album_artist = c.text or ""
-    return plain_artist, album_artist
+    return artists, album_artist
+
+
+# How several artists of one track are shown in a single line (the list itself is kept as "artists").
+ARTIST_SEP = ", "
 
 
 def parse_didl(xml):
@@ -119,14 +129,15 @@ def parse_didl(xml):
                         "bitrate": c.attrib.get("bitrate", ""),
                     }
                 )
-        artist, album_artist = artist_fields(n)
+        artists, album_artist = artist_fields(n)
         out.append(
             {
                 "type": typ,
                 "id": n.attrib.get("id", ""),
                 "parent_id": n.attrib.get("parentID", ""),
                 "title": child_text(n, "title"),
-                "artist": artist,
+                "artist": ARTIST_SEP.join(artists),
+                "artists": artists,
                 "album_artist": album_artist,
                 "album": child_text(n, "album"),
                 "genre": child_text(n, "genre"),

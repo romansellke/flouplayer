@@ -72,7 +72,7 @@ function analyzeLibrary(tracks) {
   const item = (ts, note, extra = {}) => ({
     album: ts[0].album || '',
     albumArtist: ts[0].album_artist || '',
-    artist: [...new Set(ts.map((t) => t.artist).filter(Boolean))].join(', '),
+    artist: [...new Set(ts.flatMap(artistList))].join(', '),
     tracks: ts.length,
     note,
     search: ts[0].album || ts[0].album_artist || ts[0].artist || '',
@@ -135,9 +135,12 @@ function analyzeLibrary(tracks) {
     const bare = list.filter((ts) => !ts[0].album_artist),
       tagged = list.filter((ts) => ts[0].album_artist);
     for (const b of bare) {
-      const arts = new Set(b.map((t) => t.artist).filter(Boolean));
+      const arts = new Set(b.flatMap(artistList));
       const twin = tagged.find((ts) =>
-        ts.some((t) => arts.has(t.artist) || [...arts].some((x) => nameKey(x) === nameKey(t.album_artist))),
+        ts.some(
+          (t) =>
+            artistList(t).some((a) => arts.has(a)) || [...arts].some((x) => nameKey(x) === nameKey(t.album_artist)),
+        ),
       );
       if (twin) found.split_aa.push(item(b, `also exists with Album Artist "${twin[0].album_artist}"`));
     }
@@ -145,14 +148,14 @@ function analyzeLibrary(tracks) {
   // artist names that are the same apart from spelling
   for (const field of ['album_artist', 'artist']) {
     const names = new Map();
-    for (const t of tracks) {
-      const v = t[field];
-      if (!v) continue;
-      const k = nameKey(v);
-      if (!k) continue;
-      if (!names.has(k)) names.set(k, new Set());
-      names.get(k).add(v);
-    }
+    for (const t of tracks)
+      for (const v of facetValues(t, field)) {
+        // each artist of a track on its own
+        const k = nameKey(v);
+        if (!k) continue;
+        if (!names.has(k)) names.set(k, new Set());
+        names.get(k).add(v);
+      }
     for (const set of names.values())
       if (set.size > 1) {
         const list = [...set].sort();
@@ -160,7 +163,7 @@ function analyzeLibrary(tracks) {
           album: '',
           albumArtist: field === 'album_artist' ? list.join('  |  ') : '',
           artist: field === 'artist' ? list.join('  |  ') : '',
-          tracks: tracks.filter((t) => set.has(t[field])).length,
+          tracks: tracks.filter((t) => facetValues(t, field).some((v) => set.has(v))).length,
           note: field === 'album_artist' ? 'Album Artist spellings' : 'Artist spellings',
           search: list[0],
         });

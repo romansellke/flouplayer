@@ -357,6 +357,24 @@ def test_browse_pages_through_a_folder():
     assert t["resources"][0]["uri"] == "http://x/t1.flac"
 
 
+def test_every_artist_of_a_track_is_kept():
+    # a file tagged with ARTIST five times (#127): one upnp:artist per name, next to the album artist
+    from app.didl import parse_didl
+
+    names = ["al.so", "Moses Yoofee", "Robi", "MARIUS MAX", "Miriam Adefris"]
+    xml = (
+        '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/"'
+        ' xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="t1" parentID="a"><dc:title>radial</dc:title>'
+        + "".join(f"<upnp:artist>{n}</upnp:artist>" for n in names)
+        + '<upnp:artist role="AlbumArtist">al.so</upnp:artist><upnp:artist> Robi </upnp:artist><upnp:artist/>'
+        "<upnp:album>portunes</upnp:album></item></DIDL-Lite>"
+    )
+    t = parse_didl(xml)[0]
+    assert t["artists"] == names  # in tag order, the repeated "Robi" and the empty one left out
+    assert t["artist"] == "al.so, Moses Yoofee, Robi, MARIUS MAX, Miriam Adefris"
+    assert t["album_artist"] == "al.so"
+
+
 def test_browsing_a_folder_ends_when_the_server_ignores_the_starting_index():
     """No TotalMatches and the same page whatever the start: without a guard the scan would page for ever."""
     from types import SimpleNamespace
