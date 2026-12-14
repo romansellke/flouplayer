@@ -133,6 +133,66 @@ $(`#renderer option[value="${LOCAL_RENDERER_ID}"]`).dataset.icon = ICON_LOCAL; /
 const serverPicker = createDevicePicker($('#server'), ICON_SERVER);
 const rendererPicker = createDevicePicker($('#renderer'), ICON_RENDERER);
 
+// ---------- Device chip and menu (status bar) ----------
+// The media server and output device are chosen once and remembered, so they don't take a bar of their own: the
+// chip at the left of the status bar names them, and a click opens the menu above it with both pickers, the
+// output device's own controls (source, pins, standby) and the device search. While nothing is chosen (the first
+// start) the chip is highlighted and the menu opens by itself (remember.js).
+const CHIP_SVG = (body) => `<svg viewBox="0 0 16 16" aria-hidden="true">${body}</svg>`;
+const CHIP_SERVER = CHIP_SVG(
+  '<rect x="2" y="2.500" width="12" height="4.500" rx="1" fill="none" stroke="currentColor" stroke-width="1.300"/><rect x="2" y="9" width="12" height="4.500" rx="1" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="4.600" cy="4.750" r=".8" fill="currentColor"/><circle cx="4.600" cy="11.250" r=".8" fill="currentColor"/>',
+);
+const CHIP_RENDERER = CHIP_SVG(
+  '<rect x="4" y="1.500" width="8" height="13" rx="1.500" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="8" cy="10" r="2.200" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="8" cy="4.600" r=".9" fill="currentColor"/>',
+);
+const CHIP_LOCAL = CHIP_SVG(
+  '<rect x="2" y="3" width="12" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M1 13.500h14" stroke="currentColor" stroke-width="1.300" stroke-linecap="round"/>',
+);
+const CHIP_CHEVRON =
+  '<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 6.500l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function drawDevChip() {
+  const label = (sel) => (sel.value ? sel.selectedOptions[0]?.textContent.trim() || sel.value : '');
+  const srv = label($('#server')),
+    ren = label($('#renderer')),
+    chip = $('#devChip');
+  chip.classList.toggle('unset', !srv && !ren);
+  if (!srv && !ren) {
+    chip.innerHTML = `${CHIP_RENDERER}<span class="devname">Choose a media server and an output device</span>${CHIP_CHEVRON}`;
+    return;
+  }
+  const power = $('#powerBtn'),
+    standby = power.classList.contains('standby'),
+    dot =
+      ren && !power.classList.contains('hidden')
+        ? `<span class="devdot${standby ? ' standby' : ''}" title="${standby ? 'In standby' : 'On'}"></span>`
+        : '';
+  chip.innerHTML =
+    `${CHIP_SERVER}<span class="devname">${esc(srv || 'No media server')}</span><span class="sep">›</span>` +
+    `${$('#renderer').value === LOCAL_RENDERER_ID ? CHIP_LOCAL : CHIP_RENDERER}<span class="devname">${esc(ren || 'No output device')}</span>${dot}${CHIP_CHEVRON}`;
+}
+// auto: opened by the app (nothing chosen yet), so it may close itself again once the remembered devices are back
+let deviceMenuAuto = false;
+function setDeviceMenu(open, auto = false) {
+  $('#devMenu').classList.toggle('hidden', !open);
+  $('#devChip').setAttribute('aria-expanded', String(open));
+  deviceMenuAuto = open && auto;
+}
+const deviceMenuOpen = () => !$('#devMenu').classList.contains('hidden');
+$('#devChip').onclick = () => setDeviceMenu(!deviceMenuOpen());
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-open-devices]')) return setDeviceMenu(true);
+  if (deviceMenuOpen() && !e.target.closest('#devMenu, #devChip')) setDeviceMenu(false);
+});
+// Once you work in the menu yourself it is yours: it no longer closes by itself (a click by the app is not trusted).
+$('#devMenu').addEventListener('click', (e) => {
+  if (e.isTrusted) deviceMenuAuto = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && deviceMenuOpen()) setDeviceMenu(false);
+});
+['#server', '#renderer'].forEach((id) => $(id).addEventListener('change', drawDevChip));
+drawDevChip();
+
 // While a search runs the button turns into "Cancel": a click gives up the request (the backend limits itself too,
 // see DISCOVER_LOAD_SECONDS) so the UI is never stuck "Searching" -- e.g. after a network outage.
 let discoverAbort = null;
@@ -164,6 +224,8 @@ $('#discover').onclick = async () => {
         x.devices.map((d) => d.name + (d.server ? ' [server]' : '') + (d.renderer ? ' [output]' : '')).join(', '),
     );
     updateReadyState();
+    // opened by the app at the start: the remembered devices are back, so it can go again
+    if (deviceMenuAuto && $('#server').value && $('#renderer').value) setDeviceMenu(false);
   } catch (e) {
     if (ctl.signal.aborted) log('Device search cancelled');
     else logErr(e.message);

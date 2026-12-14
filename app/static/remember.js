@@ -45,6 +45,8 @@ function applySavedDevices() {
   }
   applySavedDevices();
   updateReadyState();
+  // Nothing chosen yet (the first start), or a remembered device is missing: show where to choose.
+  if (!$('#server').value || !$('#renderer').value) setDeviceMenu(true, true); // devices.js
   // A remembered device didn't come back (e.g. you changed network, or it was slow): search once instead of waiting for a click.
   const missing = ['server', 'renderer'].filter((k) => {
     const want = savedDev(k);

@@ -238,10 +238,12 @@ function populateRendererSelect(devs) {
       devs.map(deviceOption).join(''),
   );
   rendererPicker.refresh();
+  drawDevChip(); // devices.js
 }
 function populateServerSelect(devs) {
   fillDeviceSelect($('#server'), '<option value="">Select media server</option>' + devs.map(deviceOption).join(''));
   serverPicker.refresh();
+  drawDevChip(); // devices.js
 }
 
 // Fills in derived fields once per loaded track:
@@ -331,10 +333,10 @@ function updateReadyState() {
     .querySelectorAll('.transport button, .transport input[type=range]')
     .forEach((el) => el.classList.toggle('disabled', !ready));
   if (!state.nowPlayingId)
-    $('#playingSub').textContent = ready ? 'Local Music Control' : 'Select an output device to enable playback';
+    $('#playingSub').textContent = ready ? 'Local Music Control' : 'Choose an output device (bottom left) to play';
 }
 
-// Busy state for toolbar buttons: a spinner and new label, same width (no
+// Busy state for buttons: a spinner and new label, same width (no
 // layout jump), no focus ring left behind; the button ignores clicks meanwhile.
 function setBusy(btn, on, label) {
   if (on) {

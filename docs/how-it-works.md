@@ -141,7 +141,7 @@ them.
   The app shows the number of tracks found so far during the scan.
 - Device events follow the UPnP and OpenHome eventing specifications and are
   tested against simulated devices only so far.
-- The OpenHome queue (Queue button and double-click playback) and Pause are
+- The OpenHome queue (Queue view and double-click playback) and Pause are
   tested on a Linn Majik DSM. The dB volume readout, mute, source, pins and
   stream quality are **not verified against real hardware** yet and may need adjusting. For non-OpenHome UPnP
   renderers, playback uses AVTransport.

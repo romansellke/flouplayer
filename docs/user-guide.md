@@ -5,21 +5,24 @@
 - **Header:** transport buttons (previous, play, pause, stop, next), volume
   slider with the volume readout (step and dB) and mute button, the LCD-style display of the current track
   (small cover, title, artist and album, and the stream quality -- click the
-  cover to see it full size), and the four view icons at the right: **Live**
-  (folder tree), **Library** (folder), **TIDAL** and **Radio**. Under it, the **position bar**:
+  cover to see it full size), and the view icons at the right: **Live**
+  (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**. Under it, the **position bar**:
   elapsed time at the left, remaining time at the right (both as
   dot-matrix digits, like a pixel LCD), and a seek bar in blocks in between.
-- **Toolbar:** **Search devices**, the media server and output device
-  dropdowns (with each device's own icon, taken from its UPnP description), the
-  **Queue** button right of the output device, the **Source** dropdown, the
-  **Pins** button and the **power** button of the output device (OpenHome
-  devices), and the search field.
-- **Library panel:** the buttons **Load library**, **Cancel** (while scanning)
-  and **Clear library** are at the top of the panel that lists the titles
-  (Library mode), next to the other list controls.
-- **Status line** (very bottom of the window): what is loaded -- in Library mode
-  the number of tracks and when the library was scanned, in Live mode the
-  media server being browsed. At its right end are the less used functions:
+- **Library panel:** at its top, next to the title, the **search field**, and
+  the list controls. **Load library** is there until a library is scanned
+  (and shows the running scan with **Cancel**); after that, scanning again,
+  **Clear library** and **Columns** are in the **⋯** menu.
+- **Status line** (very bottom of the window): at its left the **device
+  chip** with the chosen media server and output device (a dot shows whether
+  the output device is on or in standby). A click opens the **device menu**
+  above it: the media server and output device pickers (with each device's own
+  icon, taken from its UPnP description), the output device's **Source**
+  dropdown, **Pins** and **power** button (OpenHome devices), and **Search
+  devices**. Esc or a click elsewhere closes it. While no device is chosen
+  (the first start) the chip is highlighted and the menu opens by itself.
+  Next to the chip: what is loaded -- in Library mode the number of tracks and
+  when the library was scanned. At its right end are the less used functions:
   **Library health**, **Keyboard shortcuts**, **Diagnostics**, **About** and the
   **theme** picker.
 - **Main area:** the library (column browser plus album list) or the queue,
@@ -118,7 +121,7 @@ iTunes-style column browser and instant searching across everything.
 1. Select the media server and click **Load library**. The scan runs in
    parallel; the number of tracks found so far is shown while it works.
 2. The result is saved to `~/.cache/flou_player/library.json` and reloaded
-   automatically on the next start. Click **Load library** again whenever
+   automatically on the next start. Choose **⋯ → Load library** whenever
    you want to refresh it, for example after adding new music.
    Flou Player also notices by itself when the music on the server has
    changed since the scan (the server's update counter, which MinimServer
@@ -128,7 +131,7 @@ iTunes-style column browser and instant searching across everything.
    Servers that don't report changes get no note; a library scanned with an
    older Flou Player version needs one fresh scan first.
 3. **Cancel** (shown while the scan runs) stops it and discards the result.
-   **Clear library** deletes the saved library and empties the list -- use it
+   **⋯ → Clear library** deletes the saved library and empties the list -- use it
    when a scan went wrong, then load the library again.
 
 ## Browsing the cached library
@@ -157,8 +160,8 @@ iTunes-style column browser and instant searching across everything.
   then by album title. Albums with no artist information at all come last.
 - **All albums at a glance:** with nothing selected, the whole library is
   listed. The list is built in chunks as you scroll, so very large libraries
-  stay responsive. Only the album list scrolls -- header, toolbar, column
-  browser stay fixed.
+  stay responsive. Only the album list scrolls -- header, column browser and
+  status line stay fixed.
 - **Search** (Ctrl/⌘+F) filters on title, artist, album artist, album, genre
   and year of the loaded library.
 - Albums are grouped by album name **and** album artist, so same-named albums
@@ -177,7 +180,7 @@ iTunes-style column browser and instant searching across everything.
   browsing, the queue, Now Playing and Concert mode.
 - **Album Artist** stands next to the cover, with the album title and year
   (for an album without that tag, the artist if all its tracks share one).
-- **Columns button:** toggles Quality, Bitrate, Time, Artist, Genre and Year
+- **⋯ → Columns:** toggles Quality, Bitrate, Time, Artist, Genre and Year
   in the track table (remembered). Quality and Time are on by default; the
   Artist column is hidden by default, since the Album Artist is already shown
   next to the cover. The Quality column shows the sample rate and bit depth,
@@ -378,14 +381,14 @@ Fix the tags at the source (for example with a tag editor), then rescan.
 
 ## The queue (OpenHome playlist)
 
-Hover over the **Queue** button (in the toolbar, right of the output device) for a short explanation. The queue is not kept
+Hover over the **Queue** icon (in the header, next to Live and Library) for a short explanation. The queue is not kept
 by Flou Player: it is the playlist stored **on the output device**, so it
 exists only on Linn/OpenHome devices (not on Marantz, Sonos or "This
 computer"), keeps playing when the app is closed, and is shared with other
 control apps.
 
-On Linn/OpenHome devices the device's own playlist has its own **Queue** button
-(Ctrl/⌘+Q toggles it).
+On Linn/OpenHome devices the device's own playlist has its own **Queue** view
+(Ctrl/⌘+Q toggles it); with another output device the icon is greyed out.
 
 ![The device queue](screenshot-queue.png)
 
@@ -454,7 +457,7 @@ login.
   track. Tracks TIDAL doesn't offer for streaming are greyed out and skipped.
 
 The tracks go into the device's queue like music from the library, so the
-**Queue** button, the transport buttons and other control apps work with them as
+**Queue** view, the transport buttons and other control apps work with them as
 usual.
 
 > TIDAL is tested on a Linn Majik DSM.
@@ -466,8 +469,8 @@ offers them (not for the local speakers or plain UPnP renderers).
 
 - **Mute:** the speaker button next to the volume slider. It shows the
   device's real mute state, also when it was changed from another controller.
-- **Source:** the *Source* dropdown in the toolbar, right of the Queue
-  button, lists the device's inputs (for example Playlist, Radio, Analog,
+- **Source:** the *Source* dropdown in the device menu (the device chip at the
+  bottom left), under the output device, lists the device's inputs (for example Playlist, Radio, Analog,
   Songcast, HDMI) and switches to the one you pick. It follows changes made from other
   controllers. Choosing *Playlist* returns to the queue.
 - **Pins:** the pushpin button right of the Source dropdown opens the list of pins
@@ -482,7 +485,7 @@ offers them (not for the local speakers or plain UPnP renderers).
   playing.
 - **Standby:** the power button right of the Pins button puts the device
   into standby or wakes it up. It is highlighted while the device is on and
-  grey in standby, and follows changes made elsewhere. Picking a source or a
+  grey in standby (so is the dot on the device chip), and follows changes made elsewhere. Picking a source or a
   pin wakes a sleeping device by itself.
 - **What the source allows:** the transport buttons grey out what the active
   source can't do -- for example pause and skip on live radio. Where the device

@@ -59,7 +59,8 @@ $('#clearLibrary').onclick = async () => {
 
 $('#loadLibrary').onclick = async () => {
   if (!$('#server').value) {
-    notify('Please select a media server first.');
+    notify('Please choose a media server first.');
+    setDeviceMenu(true); // devices.js
     return;
   }
   const btn = $('#loadLibrary');
@@ -105,6 +106,7 @@ $('#loadLibrary').onclick = async () => {
     $('#cancelScan').classList.add('hidden');
     cancelled = false;
     setBusy(btn, false);
+    drawLibButtons();
   }
 };
 
@@ -152,9 +154,29 @@ function buildColumnMenu() {
 }
 $('#colToggle').onclick = (e) => {
   e.stopPropagation();
+  setLibMore(false);
   buildColumnMenu();
   $('#colMenu').classList.toggle('hidden');
 };
+// ⋯ in the head: Load library (again), Clear library and Columns -- used now and then, so out of the way.
+function setLibMore(open) {
+  $('#libMoreMenu').classList.toggle('hidden', !open);
+  $('#libMore').setAttribute('aria-expanded', String(open));
+}
+$('#libMore').onclick = (e) => {
+  e.stopPropagation();
+  $('#colMenu').classList.add('hidden');
+  setLibMore($('#libMoreMenu').classList.contains('hidden'));
+};
+$('#libMoreMenu').addEventListener('click', () => setLibMore(false));
+document.addEventListener('click', () => setLibMore(false));
+$('#libReload').onclick = () => $('#loadLibrary').click();
+// The Load library button in the head is for the first scan (and shows the running scan); with a library loaded,
+// scanning again is in the ⋯ menu.
+function drawLibButtons() {
+  const btn = $('#loadLibrary');
+  btn.classList.toggle('hidden', state.tracks.length > 0 && !btn.classList.contains('busy'));
+}
 $('#colMenu').onclick = (e) => e.stopPropagation();
 document.addEventListener('click', () => $('#colMenu').classList.add('hidden'));
 
@@ -318,6 +340,7 @@ function render() {
   typeHit = null;
   typeBuf = '';
   updateFacetToggle();
+  drawLibButtons();
   facetColumn('#albumArtists', 'album_artist', 'Album Artists', 'albums');
   facetColumn('#artists', 'artist', 'Artists', 'albums');
   facetColumn('#albumNames', 'album', 'Albums', 'tracks');

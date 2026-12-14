@@ -33,7 +33,7 @@ explains each point in detail.
 - Duplicate tracks merged (same URL, or same title/album/duration across a
   server's views -- only where the server reports the duration); scans stop
   on looping folder trees
-- **Load library** (parallel scan with live count), **Cancel**, **Clear library**;
+- **Load library** (parallel scan with live count), **Cancel**, **Clear library** (⋯ menu);
   reloaded automatically on the next start
 - Notices when the music on the server has **changed since the scan** and
   offers *Reload library*
@@ -71,7 +71,7 @@ explains each point in detail.
 
 ![Concert mode: the playing track full screen with a large cover](screenshot-concert.png)
 
-## The device queue (Queue button, Linn/OpenHome)
+## The device queue (Queue view, Linn/OpenHome)
 
 - The playlist stored on the device itself, shared with other control apps
 - Cover, artist, album, length and total time; Shuffle, Repeat, Clear

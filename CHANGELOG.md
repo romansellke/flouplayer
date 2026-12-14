@@ -6,6 +6,18 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **No device bar any more**: the bar with the device search, the device pickers, the Queue button and the search
+  field is gone, and the music gets its room (at 1280 px about 115 px of height):
+  - the chosen **media server and output device** are named by a chip at the left of the status line; a click opens
+    the device menu with both pickers, the output device's Source, Pins and Standby, and *Search devices*. While
+    nothing is chosen (the first start) the chip is highlighted and the menu opens by itself;
+  - **Queue** is a view icon next to Live and Library, with the number of tracks;
+  - the **search field** is in the head of the Live / Library view, next to the title (Ctrl/⌘+F goes there from any
+    view);
+  - with a library loaded, **Load library** (again), **Clear library** and **Columns** are in a **⋯** menu in that
+    head.
+
 ## [0.24.0] - 2026-12-14
 
 ### Added

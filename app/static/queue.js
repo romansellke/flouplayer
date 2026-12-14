@@ -173,7 +173,7 @@ const fmtLong = (sec) => {
 };
 // ---- Tabs: Library <-> Queue
 const currentTab = () => document.querySelector('main').dataset.tab;
-// Live and Library (header icons) are the two ways to browse (live vs. the cached scan); Queue is the button in the toolbar.
+// Live and Library (header icons) are the two ways to browse (live vs. the cached scan); Queue is the icon next to them.
 function drawTabs() {
   const name = currentTab(),
     lib = name === 'library',

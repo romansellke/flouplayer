@@ -85,8 +85,10 @@ async function playLocal(t) {
 }
 
 async function playItem(t) {
-  if (!$('#renderer').value || !t?.resources?.[0])
-    return notify('Select an output device above before playing a track.');
+  if (!$('#renderer').value || !t?.resources?.[0]) {
+    if (!$('#renderer').value) setDeviceMenu(true); // devices.js
+    return notify('Choose an output device before playing a track.');
+  }
   try {
     if (isLocal()) {
       await playLocal(t);
@@ -173,7 +175,10 @@ let userInitiatedStop = false;
 document.querySelectorAll('[data-action]').forEach(
   (b) =>
     (b.onclick = async () => {
-      if (!$('#renderer').value) return notify('Select an output device above first.');
+      if (!$('#renderer').value) {
+        setDeviceMenu(true); // devices.js
+        return notify('Choose an output device first.');
+      }
       const action = b.dataset.action;
       if (!isLocal() && queue.supported && queue.active) {
         // the device's own queue is the active source
