@@ -134,6 +134,23 @@ $('#coverShapeToggle').addEventListener('change', (e) => {
     else localStorage.removeItem('flou_cover_shape');
   } catch (x) {}
 });
+// Artist header (#126): in Live browsing, a folder with a picture of its own gets a header with the picture and its
+// name (see liveHeader in live.js). Off by default, kept in this browser.
+function artistHeaderOn() {
+  try {
+    return localStorage.getItem('flou_artist_header') === '1';
+  } catch (e) {
+    return false;
+  }
+}
+$('#artistHeaderToggle').checked = artistHeaderOn();
+$('#artistHeaderToggle').addEventListener('change', (e) => {
+  try {
+    if (e.target.checked) localStorage.setItem('flou_artist_header', '1');
+    else localStorage.removeItem('flou_artist_header');
+  } catch (x) {}
+  if (isLive()) renderLive(); // live.js
+});
 function openCover(el, caption) {
   const m = /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage || '');
   if (!m) return;
@@ -151,7 +168,11 @@ $('#content').addEventListener('click', (e) => {
   if (!cv || cv.closest('.livecard')) return;
   const al = cv.closest('.album');
   const ts = al && state.view.groups[al.dataset.album];
-  openCover(cv, ts ? `${ts[0].album || 'Unknown Album'} · ${ts[0].album_artist || ''}` : '');
+  const head = cv.closest('.livehead'); // the artist header's picture: its name as the caption
+  openCover(
+    cv,
+    ts ? `${ts[0].album || 'Unknown Album'} · ${ts[0].album_artist || ''}` : head ? head.dataset.name || '' : '',
+  );
 });
 $('#npCover').onclick = () =>
   openCover($('#npCover'), `${$('#playing').textContent} · ${$('#playingSub').textContent}`);

@@ -13,6 +13,8 @@ explains each point in detail.
 - Whatever structure the server offers: Artists, Albums, Genres, Folders, ...
 - Path bar to jump back; Backspace / Alt+← goes one folder up
 - Large folders load in pages of 300 (*Load more*)
+- Optional **artist header**: an artist's picture and name over a blurred
+  enlargement of it, where the server has artist pictures
 - Typing in the search field filters the open folder
 - **Enter searches the whole server** (its own search, e.g. MinimServer):
   matching albums and tracks, shown as a folder of their own; **×** / Esc

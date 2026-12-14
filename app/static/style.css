@@ -1273,6 +1273,40 @@ button.crumb:hover {
   align-items: center;
   justify-content: center;
 }
+/* The artist header (#126, an option): the folder's picture and name over a blurred, darkened enlargement of the
+   picture. Light text on the darkened picture, whatever the theme. */
+.livehead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 10px 20px 4px;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: #111;
+  color: #fff;
+}
+.livehead-bg {
+  position: absolute;
+  inset: -48px; /* the blur fades at the edges: enlarged beyond the band, which cuts that off */
+  z-index: -1;
+  background: center/cover no-repeat;
+  filter: blur(28px) brightness(0.5) saturate(1.2);
+}
+.livehead .cover {
+  --cover: 140px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.livehead-name {
+  min-width: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
 .livecard .glyph {
   color: var(--muted);
   font-size: calc(var(--cover, 88px) * 0.4);

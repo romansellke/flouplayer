@@ -214,6 +214,56 @@ def test_an_untagged_album_shows_the_shared_artist_next_to_the_cover(page, api):
     )  # not inner_text: .album uses content-visibility, so it is empty until first painted == "Artist X"
 
 
+ARTIST_TREE = {
+    "0": [{"type": "container", "id": "ars", "title": "Artists"}],
+    "ars": [
+        {
+            "type": "container",
+            "id": "ar1",
+            "title": "al.so",
+            "album_art": "http://x/also.jpg",
+            "class": "object.container.person.musicArtist",
+        },
+        {"type": "container", "id": "ar2", "title": "No Picture"},
+    ],
+    "ar1": [
+        {
+            "type": "container",
+            "id": "alb1",
+            "title": "Album One",
+            "album_art": "http://x/a1.jpg",
+            "class": "object.container.album.musicAlbum",
+        },
+    ],
+    "ar2": [{"type": "container", "id": "alb1", "title": "Album One"}],
+    "alb1": [track(1), track(2)],
+}
+
+
+def test_an_artist_with_a_picture_gets_a_header_when_switched_on(page, api):
+    # #126: off by default; switched on, an artist with a picture shows it and the name above the albums
+    start_live(page, api, ARTIST_TREE)
+    page.click("[data-cid=ars]")
+    page.click("[data-cid=ar1]")
+    page.wait_for_selector("[data-cid=alb1]")
+    assert page.query_selector(".livehead") is None
+    page.click("#keysBtn")
+    page.check("#artistHeaderToggle")
+    page.click("#keysClose")
+    assert page.inner_text(".livehead-name") == "al.so" and page.is_visible(".livehead .cover.round")
+    assert page.evaluate("localStorage.getItem('flou_artist_header')") == "1"
+    page.click(".livehead .cover")  # the picture opens full size, with the name
+    assert page.is_visible("#lightbox") and page.inner_text("#lightbox span") == "al.so"
+    page.click("#lightbox")
+    page.click("[data-cid=alb1]")  # an album: its cover is with the tracks, no header
+    page.wait_for_selector("[data-item=t1]")
+    assert page.query_selector(".livehead") is None
+    page.click(".crumb[data-depth='1']")
+    page.click("[data-cid=ar2]")  # an artist without a picture: no header
+    page.wait_for_selector("[data-cid=alb1]")
+    assert page.query_selector(".livehead") is None
+
+
 def test_now_playing_returns_to_the_folder_of_the_playing_track(page, api):
     start_live(page, api, TREE)
     api.routes["control"] = {"ok": True}

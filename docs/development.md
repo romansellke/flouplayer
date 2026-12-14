@@ -17,14 +17,14 @@ file. Keep that order in mind when you move code between files.
 | --- | --- |
 | `core.js` | State, the diagnostics log, the API helper, small helpers (toast, busy button, escaping, ...) |
 | `devices.js` | Device search and the media server / output device dropdowns |
-| `dialogs.js` | Metadata inspector, About, cover size and shape and the full-size cover |
+| `dialogs.js` | Metadata inspector, About, cover size and shape, the artist header option and the full-size cover |
 | `library.js` | The cached library: scan, columns, column browser, type-ahead, album list, search |
 | `playback.js` | Local audio, playing a track, jump to the playing track, transport buttons, volume, position bar, position polling |
 | `queue.js` | The device queue (OpenHome Playlist) |
 | `health.js` | Library health: the checks (`analyzeLibrary`, a pure function) and the Health view |
 | `tidal.js` | TIDAL: login, search, albums and artists, playing through the device queue |
 | `radio.js` | Radio: station search, favourites, own stream URLs, playing through the device queue |
-| `live.js` | Live browsing and the Live/Library mode switch |
+| `live.js` | Live browsing (with the artist header) and the Live/Library mode switch |
 | `openhome.js` | OpenHome device controls: mute, standby, source, pins, stream quality, capabilities, firmware |
 | `events.js` | Device events: listens to the output device's events (see `events.py`) and reads what changed at once |
 | `remember.js` | Remembering the chosen devices and reconnecting at startup |

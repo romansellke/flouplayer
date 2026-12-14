@@ -10,6 +10,10 @@ All notable changes to Flou Player are documented here. The format follows
 - **Covers in their original shape** (#125): covers fill their square, which cuts a cover that isn't square off at
   the edges. *Keyboard shortcuts → Covers → Show covers in their original shape* shows it whole instead, with room
   beside or above it, in the album list, Live browsing, the queue, Now Playing and Concert mode. Off by default.
+- **Artist header** (#126): in Live browsing, a folder with a picture of its own that holds more folders -- an
+  artist from a server with artist pictures, such as kantele -- can show the picture and its name above its albums,
+  over a blurred, darkened enlargement of the picture, like the Linn app. *Keyboard shortcuts → Covers → Artist
+  header in Live browsing*; off by default.
 
 ### Changed
 - Docs: **AirPlay speakers** -- how to play "This computer" on an AirPlay speaker (AirPort Express, HomePod, ...)

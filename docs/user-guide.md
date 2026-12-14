@@ -94,6 +94,13 @@ what you see.
   (or **Esc**) leaves the search and returns to the folder you were in.
   Servers without a search function say so.
 - Large folders load in steps of 300 entries; use **Load more** at the end.
+- **Artist header** (off by default): with **Keyboard shortcuts** → **Covers**
+  → **Artist header in Live browsing** on, a folder that has a picture of its
+  own and holds more folders -- an artist from a server with artist pictures,
+  such as kantele -- shows the picture and its name above its albums, over a
+  blurred, darkened enlargement of the picture (like the Linn app). Click the
+  picture to see it full size. Albums and search results get no header, and
+  neither does the cached Library, which has no artist pictures.
 - Nothing is scanned or stored: the view is always current and starts
   instantly.
 
