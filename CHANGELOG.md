@@ -6,6 +6,8 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-16
+
 ### Added
 - **Centered covers** (#125): covers in their original shape sit next to their title -- at the bottom left above it
   in the album grid and in Live browsing, at the top beside it in the album list. *Keyboard shortcuts → Covers →
@@ -640,7 +642,8 @@ the OpenHome queue tab; a position/seek bar and a live dB volume readout; a
 Diagnostics log and About dialog; 17 colour themes; installable Linux app
 packaging; and the GPL-3.0-or-later license.
 
-[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/romansellke/flouplayer/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/romansellke/flouplayer/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/romansellke/flouplayer/compare/v0.23.0...v0.23.1
 [0.23.0]: https://github.com/romansellke/flouplayer/compare/v0.22.0...v0.23.0
