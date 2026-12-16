@@ -650,6 +650,32 @@ def test_covers_can_be_shown_in_their_original_shape(page, api):
     assert page.evaluate(size, wide) == "cover" and page.evaluate("localStorage.getItem('flou_cover_shape')") is None
 
 
+def test_covers_in_their_original_shape_can_be_centered(page, api):
+    # #125: in their original shape, covers sit next to their title (in the album list at the top, level with it);
+    # "Centered" puts them in the middle of their square. It needs the original shape and is remembered.
+    tracks = [dict(track(1, album="Wide", album_artist="Band"), id="c1", album_art="http://x/wide.jpg")]
+    api.routes["library/cached"] = {"tracks": tracks, "count": len(tracks), "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    pos = "sel => getComputedStyle(document.querySelector(sel)).backgroundPosition"
+    wide = "[data-album^='Wide'] .cover"
+    page.click("#keysBtn")
+    assert page.is_disabled("#coverCenterToggle") and not page.is_checked("#coverCenterToggle")
+    page.check("#coverShapeToggle")
+    assert page.is_enabled("#coverCenterToggle")
+    assert page.evaluate(pos, wide) == "50% 0%"  # at the top, level with the title beside it
+    page.check("#coverCenterToggle")
+    assert page.evaluate(pos, wide) == "50% 50%"
+    assert page.evaluate("localStorage.getItem('flou_cover_align')") == "center"
+    page.reload()
+    page.wait_for_selector(".album")
+    assert page.evaluate(pos, wide) == "50% 50%" and page.is_checked("#coverCenterToggle")
+    page.click("#keysBtn")
+    page.uncheck("#coverCenterToggle")
+    assert page.evaluate(pos, wide) == "50% 0%" and page.evaluate("localStorage.getItem('flou_cover_align')") is None
+
+
 # ---------- quality filter ----------
 
 

@@ -6,6 +6,12 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Centered covers** (#125): covers in their original shape sit next to their title -- at the bottom left above it
+  in the album grid and in Live browsing, at the top beside it in the album list. *Keyboard shortcuts → Covers →
+  Centered* puts them in the middle of their square instead. Only with *Show covers in their original shape*; off
+  by default.
+
 ### Changed
 - **No device bar any more**: the bar with the device search, the device pickers, the Queue button and the search
   field is gone, and the music gets its room (at 1280 px about 115 px of height):

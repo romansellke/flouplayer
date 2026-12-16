@@ -119,19 +119,38 @@ function applyCoverShape(original) {
   if (original) document.documentElement.dataset.covers = 'original';
   else delete document.documentElement.dataset.covers;
   $('#coverShapeToggle').checked = original;
+  $('#coverCenterToggle').disabled = !original;
+  $('#coverCenterToggle').closest('label').classList.toggle('off', !original);
+}
+// ... and where in its square (#125): next to its title by default, or in the middle (kept in this browser, and
+// kept while the original shape is off, so switching that on again brings back the choice made before).
+function applyCoverAlign(centered) {
+  if (centered) document.documentElement.dataset.coverAlign = 'center';
+  else delete document.documentElement.dataset.coverAlign;
+  $('#coverCenterToggle').checked = centered;
 }
 (function () {
-  let on = false;
+  let on = false,
+    centered = false;
   try {
     on = localStorage.getItem('flou_cover_shape') === 'original';
+    centered = localStorage.getItem('flou_cover_align') === 'center';
   } catch (e) {}
   applyCoverShape(on);
+  applyCoverAlign(centered);
 })();
 $('#coverShapeToggle').addEventListener('change', (e) => {
   applyCoverShape(e.target.checked);
   try {
     if (e.target.checked) localStorage.setItem('flou_cover_shape', 'original');
     else localStorage.removeItem('flou_cover_shape');
+  } catch (x) {}
+});
+$('#coverCenterToggle').addEventListener('change', (e) => {
+  applyCoverAlign(e.target.checked);
+  try {
+    if (e.target.checked) localStorage.setItem('flou_cover_align', 'center');
+    else localStorage.removeItem('flou_cover_align');
   } catch (x) {}
 });
 // Artist header (#126): in Live browsing, a folder with a picture of its own gets a header with the picture and its
