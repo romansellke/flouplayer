@@ -1552,12 +1552,13 @@ button.crumb:hover {
   border-radius: 0;
   box-shadow: none;
 }
-/* ... and next to the text that goes with it: down on the title under it, up level with the title beside it */
-:root[data-covers='original'] .livecard .cover[data-art],
-:root[data-covers='original'] #content.bigcovers .albuminfo .cover[data-art] {
+/* ... and next to the text that goes with it: down on the title under it, up level with the title beside it --
+   unless the option "Centered" is on, which leaves every cover in the middle of its square */
+:root[data-covers='original']:not([data-cover-align='center']) .livecard .cover[data-art],
+:root[data-covers='original']:not([data-cover-align='center']) #content.bigcovers .albuminfo .cover[data-art] {
   background-position: left bottom;
 }
-:root[data-covers='original'] #content:not(.bigcovers) .albuminfo .cover[data-art] {
+:root[data-covers='original']:not([data-cover-align='center']) #content:not(.bigcovers) .albuminfo .cover[data-art] {
   background-position: center top;
 }
 .lightbox {
@@ -2423,6 +2424,13 @@ kbd {
 }
 .keys .keysopt input {
   margin: 2px 0 0;
+}
+.keys .keyssub {
+  margin: 6px 0 0 24px; /* a choice that belongs to the option above it */
+}
+.keys .keysopt.off {
+  opacity: 0.5;
+  cursor: default;
 }
 .keys .keysopt small {
   display: block;

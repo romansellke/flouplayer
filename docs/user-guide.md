@@ -177,7 +177,10 @@ iTunes-style column browser and instant searching across everything.
   cut off at the edges. **Keyboard shortcuts** → **Covers** → **Show covers in
   their original shape** shows such a cover whole instead, with room beside or
   above it (remembered; off by default). This applies to the album list, Live
-  browsing, the queue, Now Playing and Concert mode.
+  browsing, the queue, Now Playing and Concert mode. Such a cover sits next to
+  its title: at the bottom left above it in the album grid and in Live
+  browsing, at the top beside it in the album list. **Centered**, just below
+  the option, puts it in the middle of its square instead (remembered).
 - **Album Artist** stands next to the cover, with the album title and year
   (for an album without that tag, the artist if all its tracks share one).
 - **⋯ → Columns:** toggles Quality, Bitrate, Time, Artist, Genre and Year
