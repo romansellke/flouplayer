@@ -24,6 +24,12 @@ All notable changes to Flou Player are documented here. The format follows
   - with a library loaded, **Load library** (again), **Clear library** and **Columns** are in a **⋯** menu in that
     head.
 
+### Fixed
+- **Several album artists and genres** (#127): a track tagged with more than one Album Artist or Genre showed only the
+  first of them in the track list. All of them are now shown, in tag order ("Vladimir Feltsman, album_artist_test"),
+  next to the cover and in the Genre column; the column browser lists the album under each of its album artists. A
+  library scanned before needs *Load library* once to pick up the others; Live browsing shows them right away.
+
 ## [0.24.0] - 2026-12-14
 
 ### Added

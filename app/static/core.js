@@ -259,15 +259,25 @@ function populateServerSelect(devs) {
 // import step, so replicating that here would just be guessing on top of
 // someone else's data.) If album_artist isn't tagged, the track simply
 // doesn't appear under any Album Artist entry, like any other empty field.
-// A track can have several artists (#127): the server sends them as a list ("artists"), and "artist" is that
-// list in one line for showing. Libraries scanned by older versions have only "artist".
-function artistList(t) {
-  const list = Array.isArray(t.artists) ? t.artists : t.artist ? [t.artist] : [];
+// A track can have several artists, album artists and genres (#127): the server sends each as a list ("artists",
+// "album_artists", "genres"), and "artist", "album_artist" and "genre" are those lists in one line for showing.
+// Libraries scanned by older versions, the queue and TIDAL have only the one line.
+function tagList(t, listKey, lineKey) {
+  const list = Array.isArray(t[listKey]) ? t[listKey] : t[lineKey] ? [t[lineKey]] : [];
   return [...new Set(list.map((a) => String(a || '').trim()).filter(Boolean))];
 }
-// The values a track has for a column of the browser: for Artist one per artist, otherwise its one tag.
+function artistList(t) {
+  return tagList(t, 'artists', 'artist');
+}
+function albumArtistList(t) {
+  return tagList(t, 'album_artists', 'album_artist');
+}
+// The values a track has for a column of the browser: for Artist and Album Artist one per name (a track is listed
+// under each of them), otherwise its one tag.
 function facetValues(t, key) {
-  return key === 'artist' ? t.artists || artistList(t) : [t[key] || ''];
+  if (key === 'artist') return t.artists || artistList(t);
+  if (key === 'album_artist') return t.album_artists || albumArtistList(t);
+  return [t[key] || ''];
 }
 // Does the track pass the browser's selection (an empty one passes everything)?
 function facetMatch(t, key, value) {
@@ -281,6 +291,7 @@ function enrichTracks(tracks) {
     t.album = (t.album || '').trim();
     t.genre = (t.genre || '').trim();
     t.album_artist = (t.album_artist || '').trim();
+    t.album_artists = albumArtistList(t);
     t.quality = qualityClass(t);
   });
   return tracks;

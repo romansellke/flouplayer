@@ -375,6 +375,34 @@ def test_every_artist_of_a_track_is_kept():
     assert t["album_artist"] == "al.so"
 
 
+def test_every_album_artist_and_genre_of_a_track_is_kept():
+    # ALBUMARTIST and GENRE tagged twice (#127), as kantele sends them: one element per value. A composer is no
+    # album artist. Servers with upnp:albumArtist elements are read the same way.
+    from app.didl import parse_didl
+
+    ns = (
+        '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/"'
+        ' xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">'
+    )
+    xml = (
+        ns + '<item id="t1" parentID="a"><dc:title>Op. 3: No. 9</dc:title>'
+        "<upnp:genre>Classics</upnp:genre><upnp:genre>genre_test</upnp:genre><upnp:genre> Classics </upnp:genre>"
+        "<upnp:artist>Vladimir Feltsman</upnp:artist>"
+        '<upnp:artist role="AlbumArtist">Vladimir Feltsman</upnp:artist>'
+        '<upnp:artist role="AlbumArtist">album_artist_test</upnp:artist>'
+        '<upnp:artist role="AlbumArtist"/></item>'
+        '<item id="t2" parentID="a"><dc:title>Other</dc:title><upnp:albumArtist>A</upnp:albumArtist>'
+        "<upnp:albumArtist>B</upnp:albumArtist></item></DIDL-Lite>"
+    )
+    t, u = parse_didl(xml)
+    assert t["album_artists"] == ["Vladimir Feltsman", "album_artist_test"]  # in tag order, the empty one left out
+    assert t["album_artist"] == "Vladimir Feltsman, album_artist_test"
+    assert t["genres"] == ["Classics", "genre_test"]  # the repeated "Classics" only once
+    assert t["genre"] == "Classics, genre_test"
+    assert t["artists"] == ["Vladimir Feltsman"]
+    assert u["album_artists"] == ["A", "B"] and u["genre"] == "" and u["genres"] == []
+
+
 def test_browsing_a_folder_ends_when_the_server_ignores_the_starting_index():
     """No TotalMatches and the same page whatever the start: without a guard the scan would page for ever."""
     from types import SimpleNamespace

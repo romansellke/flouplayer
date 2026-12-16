@@ -625,6 +625,36 @@ def test_a_track_with_several_artists_is_listed_under_each_of_them(page, api):
     assert page.text_content("[data-item=m1] td.artist") == "al.so, Moses Yoofee, Robi"
 
 
+def test_a_track_with_several_album_artists_and_genres_shows_them_all(page, api):
+    # #127: the album shows every album artist next to its cover, the Genre column every genre, and the Album
+    # Artist column of the browser lists the album under each album artist
+    def t(i, album, album_artists, genres):
+        x = dict(track(i, album=album, album_artist=", ".join(album_artists)), id=f"g{i}", genre=", ".join(genres))
+        x["album_artists"], x["genres"] = album_artists, genres
+        return x
+
+    tracks = [
+        t(1, "Mazurkas", ["Vladimir Feltsman", "album_artist_test"], ["Classics", "genre_test"]),
+        t(2, "Mazurkas", ["Vladimir Feltsman", "album_artist_test"], ["Classics"]),
+        t(3, "Solo", ["Vladimir Feltsman"], ["Classics"]),
+        dict(track(4, album="Old scan", album_artist="X"), id="g4"),  # cached before: no "album_artists"
+    ]
+    api.routes["library/cached"] = {"tracks": tracks, "count": len(tracks), "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    entries = page.eval_on_selector_all("#albumArtists li", "ls => ls.map(l => l.textContent)")
+    assert entries == ["All Album Artists (3)", "album_artist_test (1)", "Vladimir Feltsman (2)", "X (1)"]
+    assert page.text_content("[data-album^='Mazurkas'] .albumartist") == "Vladimir Feltsman, album_artist_test"
+    page.click("#albumArtists li[data-v='album_artist_test']")
+    albums = page.eval_on_selector_all(".album .albumtitle", "ts => ts.map(t => t.textContent)")
+    assert albums == ["Mazurkas (2)"]
+    page.click("#libMore")
+    page.click("#colToggle")
+    page.check("#colMenu input[data-col=genre]")
+    assert page.text_content("[data-item=g1] td.genre") == "Classics, genre_test"
+
+
 def test_covers_can_be_shown_in_their_original_shape(page, api):
     # #125: off by default (the square is filled); the option shows the whole picture and is remembered
     tracks = [

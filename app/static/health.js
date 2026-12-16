@@ -139,7 +139,8 @@ function analyzeLibrary(tracks) {
       const twin = tagged.find((ts) =>
         ts.some(
           (t) =>
-            artistList(t).some((a) => arts.has(a)) || [...arts].some((x) => nameKey(x) === nameKey(t.album_artist)),
+            artistList(t).some((a) => arts.has(a)) ||
+            albumArtistList(t).some((aa) => [...arts].some((x) => nameKey(x) === nameKey(aa))),
         ),
       );
       if (twin) found.split_aa.push(item(b, `also exists with Album Artist "${twin[0].album_artist}"`));
