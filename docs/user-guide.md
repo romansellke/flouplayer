@@ -141,7 +141,9 @@ iTunes-style column browser and instant searching across everything.
   (albums for Album Artist/Artist/Year, tracks for Album). "All ..." resets
   a column. Album Artist shows the tag exactly as the server delivers it --
   tracks without an album-artist tag don't appear under any Album Artist
-  entry.
+  entry. A track tagged with several artists or album artists is listed under
+  each of them, and the album, the track list and Now Playing show all of
+  them, as they show all genres of a track with several.
 - **Type-ahead:** click a column and type letters to jump to the first entry
   starting with them; Enter selects it, Escape clears the highlight.
 - **Collapse the browser** with the **Browser** button (Ctrl/⌘+B) to give

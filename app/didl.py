@@ -80,29 +80,41 @@ def artist_fields(node):
     element literally named "albumArtist" misses the role-based
     convention entirely and silently returns nothing for every track.
 
-    A track can also have several artists (a file tagged with ARTIST more
-    than once, #127): the server then sends one upnp:artist per name, and
-    all of them are kept, in tag order and without repeats. Returns the
-    list of artists and the album artist."""
+    A track can also have several artists and album artists (a file tagged
+    with ARTIST or ALBUMARTIST more than once, #127): the server then sends
+    one element per name, and all of them are kept, in tag order and
+    without repeats. Returns the list of artists and the list of album
+    artists."""
     artists = []
-    album_artist = ""
+    album_artists = []
     for c in node.iter():
         name = local_name(c.tag)
         if name == "artist":
             role = (c.attrib.get("role") or "").strip().lower()
-            if role in ("albumartist", "album artist"):
-                if not album_artist:
-                    album_artist = c.text or ""
-            else:
-                text = (c.text or "").strip()
-                if text and text not in artists:
-                    artists.append(text)
-        elif name == "albumArtist" and not album_artist:
-            album_artist = c.text or ""
-    return artists, album_artist
+            add_value(album_artists if role in ("albumartist", "album artist") else artists, c.text)
+        elif name == "albumArtist":
+            add_value(album_artists, c.text)
+    return artists, album_artists
 
 
-# How several artists of one track are shown in a single line (the list itself is kept as "artists").
+def add_value(values, text):
+    """Adds one value of a tag that can appear more than once, trimmed, if it isn't empty or already there."""
+    text = (text or "").strip()
+    if text and text not in values:
+        values.append(text)
+
+
+def child_texts(node, name):
+    """Every value of an element that can appear more than once (upnp:genre, #127), in order and without repeats."""
+    values = []
+    for c in node.iter():
+        if local_name(c.tag) == name:
+            add_value(values, c.text)
+    return values
+
+
+# How several values of one tag are shown in a single line (the lists themselves are kept as "artists",
+# "album_artists" and "genres").
 ARTIST_SEP = ", "
 
 
@@ -129,7 +141,8 @@ def parse_didl(xml):
                         "bitrate": c.attrib.get("bitrate", ""),
                     }
                 )
-        artists, album_artist = artist_fields(n)
+        artists, album_artists = artist_fields(n)
+        genres = child_texts(n, "genre")
         out.append(
             {
                 "type": typ,
@@ -138,9 +151,11 @@ def parse_didl(xml):
                 "title": child_text(n, "title"),
                 "artist": ARTIST_SEP.join(artists),
                 "artists": artists,
-                "album_artist": album_artist,
+                "album_artist": ARTIST_SEP.join(album_artists),
+                "album_artists": album_artists,
                 "album": child_text(n, "album"),
-                "genre": child_text(n, "genre"),
+                "genre": ARTIST_SEP.join(genres),
+                "genres": genres,
                 "date": child_text(n, "date"),
                 "track_number": child_text(n, "originalTrackNumber"),
                 "album_art": child_text(n, "albumArtURI"),
