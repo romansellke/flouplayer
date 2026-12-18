@@ -612,70 +612,72 @@ input[type='range']:hover::-webkit-slider-thumb {
   color: var(--muted);
   font-size: 12px;
 }
-/* Position bar: its own full-width row under the header controls, on a
-   3-column grid (elapsed | bar | remaining) so the numbers sit at the
-   header's left and right edges. Deliberately unlike the volume slider:
-   a thick bar in blocks and a square handle instead of a thin line with a
-   round knob, and the times as dot-matrix digits. */
+/* Position bar: its own full-width row under the header controls. By default the elapsed time is large, in a light
+   weight, with the track's length beside it and the remaining time small at the right, over a thin line that
+   shows a handle while the pointer is on it. The option "Times as dot-matrix digits" (data-clock=pixel) brings
+   back the pixel LCD look further down. Unlike the volume slider either way. */
 .progress {
   flex: 0 0 100%;
   order: 10;
   display: grid;
-  grid-template-columns: minmax(78px, auto) 1fr minmax(94px, auto);
-  column-gap: 14px;
-  align-items: center;
-  margin-top: -2px;
-}
-/* Times: 5x7 dot-matrix digits (see setPixelText); unlit dots stay faintly visible like an LCD */
-.progress span {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 21px;
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-rows: 30px auto; /* fixed: the header doesn't move while nothing plays or the length is unknown */
+  grid-template-areas:
+    'pos len . rem'
+    'bar bar bar bar';
+  align-items: baseline;
+  row-gap: 4px;
+  margin-top: -4px;
+  font-family: 'Inter Variable', Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.progress #elapsedL,
+.progress #durTotal {
+  font-size: 30px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 .progress #elapsedL {
-  justify-content: flex-start;
+  grid-area: pos;
   color: var(--text);
 }
-.progress #elapsedR {
-  justify-content: flex-end;
+.progress #durTotal {
+  grid-area: len;
+  padding-left: 0.25em;
   color: var(--muted);
 }
-.progress .pix {
-  display: block;
-  fill: currentColor;
-  shape-rendering: crispEdges;
+.progress #elapsedR {
+  grid-area: rem;
+  font-size: 12px;
+  color: var(--muted);
 }
-.progress .pix .off {
-  opacity: 0.13;
-}
-.sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-/* Bar in blocks: square-cornered, cut into 6px cells by gaps in the panel colour; square handle */
+/* The line: 2px, drawn in the middle of a taller input so that it is easy to hit */
 .progress input[type='range'] {
   --pct: 0%;
+  grid-area: bar;
   width: 100%;
   height: 12px;
+  margin: 0;
   border-radius: 0;
   cursor: pointer;
   background:
-    repeating-linear-gradient(to right, transparent 0, transparent 4px, var(--panel) 4px, var(--panel) 6px),
-    linear-gradient(to right, var(--accent) var(--pct), transparent var(--pct)), var(--track);
+    linear-gradient(var(--accent), var(--accent)) 0 50% / var(--pct) 2px no-repeat,
+    linear-gradient(var(--track), var(--track)) 0 50% / 100% 2px no-repeat;
 }
 .progress input[type='range']::-webkit-slider-thumb {
-  width: 6px;
-  height: 18px;
-  border-radius: 0;
-  background: var(--text);
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  opacity: 0;
   transform: none;
-  box-shadow: 0 0 0 2px var(--panel);
+  transition: opacity 0.15s;
+}
+.progress:hover input[type='range']::-webkit-slider-thumb,
+.progress input[type='range']:focus-visible::-webkit-slider-thumb,
+.progress input[type='range']:active::-webkit-slider-thumb {
+  opacity: 1;
 }
 .progress input[type='range']:hover::-webkit-slider-thumb {
   transform: none;
@@ -686,6 +688,64 @@ input[type='range']:hover::-webkit-slider-thumb {
 }
 .progress input[type='range']:disabled::-webkit-slider-thumb {
   visibility: hidden;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Dot matrix (option): on a 3-column grid (elapsed | bar | remaining) so the numbers sit at the header's left and
+   right edges; the times as 5x7 dot-matrix digits (see setClockText), unlit dots faintly visible like an LCD; a
+   thick bar in blocks and a square handle. */
+:root[data-clock='pixel'] .progress {
+  grid-template-columns: minmax(78px, auto) 1fr minmax(94px, auto);
+  grid-template-rows: auto;
+  grid-template-areas: 'pos bar rem';
+  column-gap: 14px;
+  align-items: center;
+  margin-top: -2px;
+}
+:root[data-clock='pixel'] .progress #durTotal {
+  display: none;
+}
+:root[data-clock='pixel'] .progress :is(#elapsedL, #elapsedR) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 21px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+:root[data-clock='pixel'] .progress #elapsedL {
+  justify-content: flex-start;
+}
+:root[data-clock='pixel'] .progress #elapsedR {
+  justify-content: flex-end;
+}
+.progress .pix {
+  display: block;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+.progress .pix .off {
+  opacity: 0.13;
+}
+/* Bar in blocks: square-cornered, cut into 6px cells by gaps in the panel colour; square handle */
+:root[data-clock='pixel'] .progress input[type='range'] {
+  background:
+    repeating-linear-gradient(to right, transparent 0, transparent 4px, var(--panel) 4px, var(--panel) 6px),
+    linear-gradient(to right, var(--accent) var(--pct), transparent var(--pct)), var(--track);
+}
+:root[data-clock='pixel'] .progress input[type='range']::-webkit-slider-thumb {
+  width: 6px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--text);
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--panel);
 }
 
 /* ---------- Toolbar ---------- */

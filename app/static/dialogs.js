@@ -170,6 +170,28 @@ $('#artistHeaderToggle').addEventListener('change', (e) => {
   } catch (x) {}
   if (isLive()) renderLive(); // live.js
 });
+// Position bar: the times as large light figures over a thin line by default; the option brings back the dot-matrix
+// digits and the bar in blocks (see drawProgress in playback.js). Kept in this browser.
+function applyPixelClock(on) {
+  if (on) document.documentElement.dataset.clock = 'pixel';
+  else delete document.documentElement.dataset.clock;
+  $('#pixelClockToggle').checked = on;
+  if (typeof drawProgress === 'function') drawProgress(); // playback.js, loaded later
+}
+(function () {
+  let on = false;
+  try {
+    on = localStorage.getItem('flou_clock') === 'pixel';
+  } catch (e) {}
+  applyPixelClock(on);
+})();
+$('#pixelClockToggle').addEventListener('change', (e) => {
+  applyPixelClock(e.target.checked);
+  try {
+    if (e.target.checked) localStorage.setItem('flou_clock', 'pixel');
+    else localStorage.removeItem('flou_clock');
+  } catch (x) {}
+});
 function openCover(el, caption) {
   const m = /url\(["']?(.*?)["']?\)/.exec(el.style.backgroundImage || '');
   if (!m) return;
