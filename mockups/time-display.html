@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Flou Player – Zeitanzeige</title>
+<style>
+@font-face{font-family:'Inter Variable';font-weight:100 900;src:url(../app/static/fonts/inter-latin-wght-normal.woff2) format('woff2-variations')}
+:root{--bg:#000;--panel:#050505;--card:#0d0d0d;--track:#1c1c1c;--text:#fff;--muted:#8b93a7;--faint:#4a4a4a;--line:#151515;--accent:#fff}
+body{margin:0;padding:28px;background:var(--bg);color:var(--text);font:13px/1.5 'JetBrains Mono',Menlo,monospace;width:760px}
+h2{font:600 12px 'Inter Variable';letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 0 8px}
+h2 small{font-weight:400;text-transform:none;letter-spacing:0;color:var(--faint);margin-left:8px}
+.hdr{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px 12px}
+.np{text-align:center;font-family:'Inter Variable';margin-bottom:10px}.np b{display:block;font-size:15px;font-weight:600}.np span{color:var(--muted);font-size:12px}
+.row{display:grid;grid-template-columns:70px 1fr 70px;column-gap:14px;align-items:center}
+.row .r{text-align:right}
+/* current */
+.cur .row{grid-template-columns:78px 1fr 94px}
+.cur .bar{height:12px;background:repeating-linear-gradient(to right,transparent 0 4px,var(--panel) 4px 6px),linear-gradient(to right,#fff 38%,var(--track) 38%);position:relative}
+.cur .bar::after{content:'';position:absolute;left:38%;top:-3px;width:6px;height:18px;background:#fff;box-shadow:0 0 0 2px var(--panel)}
+.px svg{display:block;fill:currentColor;shape-rendering:crispEdges}.px .off{opacity:.13}
+/* A */
+.a .t{font:400 12px 'Inter Variable';font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.a .r{color:var(--muted)}
+.a .bar{height:3px;border-radius:2px;background:linear-gradient(to right,#fff 38%,var(--track) 38%);position:relative}
+.a .bar::after{content:'';position:absolute;left:38%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#fff}
+/* B */
+.b .row{grid-template-columns:1fr auto;align-items:end;row-gap:8px}
+.b .bar{grid-column:1/-1;height:2px;background:linear-gradient(to right,#fff 38%,var(--track) 38%)}
+.b .big{font:200 30px/1 'Inter Variable';font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.b .big em{font-style:normal;color:var(--muted)}
+.b .r{font:400 12px 'Inter Variable';font-variant-numeric:tabular-nums;color:var(--muted)}
+/* C */
+.c .row{grid-template-columns:1fr}
+.c .bar{height:18px;border-radius:9px;background:var(--track);position:relative;overflow:hidden}
+.c .fill{position:absolute;inset:0 62% 0 0;background:#2a2a2a;border-radius:9px 0 0 9px}
+.c .in{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font:500 11px 'Inter Variable';font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.c .in .r{color:var(--muted)}
+/* D */
+.d .t{font:500 11px 'JetBrains Mono',Menlo,monospace;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.d .r{color:var(--muted)}
+.d .bar{height:1px;background:linear-gradient(to right,#fff 38%,var(--faint) 38%);position:relative}
+.d .bar::after{content:'';position:absolute;left:38%;top:-4px;width:1px;height:9px;background:#fff}
+</style></head><body>
+<div class="np" style="display:none"></div>
+<h2>Heute<small>5×7-Punktmatrix, Blockbalken</small></h2>
+<div class="hdr cur"><div class="np"><b>Teardrop</b><span>Massive Attack · Mezzanine</span></div>
+<div class="row"><span class="px"><svg class="pix" viewBox="0 0 19 7" width="57" height="21" aria-hidden="true"><path class="off" d="M0 0h.86v.86h-.86zM0 2h.86v.86h-.86zM0 3h.86v.86h-.86zM0 4h.86v.86h-.86zM0 5h.86v.86h-.86zM1 1h.86v.86h-.86zM1 2h.86v.86h-.86zM1 3h.86v.86h-.86zM1 4h.86v.86h-.86zM2 1h.86v.86h-.86zM2 2h.86v.86h-.86zM2 3h.86v.86h-.86zM2 5h.86v.86h-.86zM3 1h.86v.86h-.86zM3 2h.86v.86h-.86zM3 4h.86v.86h-.86zM3 5h.86v.86h-.86zM4 0h.86v.86h-.86zM4 3h.86v.86h-.86zM4 4h.86v.86h-.86zM4 5h.86v.86h-.86zM6 0h.86v.86h-.86zM6 1h.86v.86h-.86zM6 3h.86v.86h-.86zM6 5h.86v.86h-.86zM6 6h.86v.86h-.86zM8 0h.86v.86h-.86zM8 6h.86v.86h-.86zM9 1h.86v.86h-.86zM9 2h.86v.86h-.86zM9 3h.86v.86h-.86zM9 5h.86v.86h-.86zM10 1h.86v.86h-.86zM10 2h.86v.86h-.86zM10 4h.86v.86h-.86zM10 5h.86v.86h-.86zM11 1h.86v.86h-.86zM11 3h.86v.86h-.86zM11 4h.86v.86h-.86zM11 5h.86v.86h-.86zM12 0h.86v.86h-.86zM12 6h.86v.86h-.86zM14 1h.86v.86h-.86zM14 2h.86v.86h-.86zM14 3h.86v.86h-.86zM14 4h.86v.86h-.86zM14 5h.86v.86h-.86zM15 1h.86v.86h-.86zM15 2h.86v.86h-.86zM15 4h.86v.86h-.86zM15 5h.86v.86h-.86zM16 1h.86v.86h-.86zM16 2h.86v.86h-.86zM16 4h.86v.86h-.86zM16 5h.86v.86h-.86zM17 1h.86v.86h-.86zM17 2h.86v.86h-.86zM17 4h.86v.86h-.86zM17 5h.86v.86h-.86zM18 0h.86v.86h-.86zM18 3h.86v.86h-.86zM18 6h.86v.86h-.86z"/><path d="M0 1h.86v.86h-.86zM0 6h.86v.86h-.86zM1 0h.86v.86h-.86zM1 5h.86v.86h-.86zM1 6h.86v.86h-.86zM2 0h.86v.86h-.86zM2 4h.86v.86h-.86zM2 6h.86v.86h-.86zM3 0h.86v.86h-.86zM3 3h.86v.86h-.86zM3 6h.86v.86h-.86zM4 1h.86v.86h-.86zM4 2h.86v.86h-.86zM4 6h.86v.86h-.86zM6 2h.86v.86h-.86zM6 4h.86v.86h-.86zM8 1h.86v.86h-.86zM8 2h.86v.86h-.86zM8 3h.86v.86h-.86zM8 4h.86v.86h-.86zM8 5h.86v.86h-.86zM9 0h.86v.86h-.86zM9 4h.86v.86h-.86zM9 6h.86v.86h-.86zM10 0h.86v.86h-.86zM10 3h.86v.86h-.86zM10 6h.86v.86h-.86zM11 0h.86v.86h-.86zM11 2h.86v.86h-.86zM11 6h.86v.86h-.86zM12 1h.86v.86h-.86zM12 2h.86v.86h-.86zM12 3h.86v.86h-.86zM12 4h.86v.86h-.86zM12 5h.86v.86h-.86zM14 0h.86v.86h-.86zM14 6h.86v.86h-.86zM15 0h.86v.86h-.86zM15 3h.86v.86h-.86zM15 6h.86v.86h-.86zM16 0h.86v.86h-.86zM16 3h.86v.86h-.86zM16 6h.86v.86h-.86zM17 0h.86v.86h-.86zM17 3h.86v.86h-.86zM17 6h.86v.86h-.86zM18 1h.86v.86h-.86zM18 2h.86v.86h-.86zM18 4h.86v.86h-.86zM18 5h.86v.86h-.86z"/></svg></span><div class="bar"></div><span class="r px" style="color:var(--muted);display:flex;justify-content:flex-end"><svg class="pix" viewBox="0 0 23 7" width="69" height="21" aria-hidden="true"><path class="off" d="M0 0h.86v.86h-.86zM0 1h.86v.86h-.86zM0 2h.86v.86h-.86zM0 4h.86v.86h-.86zM0 5h.86v.86h-.86zM0 6h.86v.86h-.86zM1 0h.86v.86h-.86zM1 1h.86v.86h-.86zM1 2h.86v.86h-.86zM1 4h.86v.86h-.86zM1 5h.86v.86h-.86zM1 6h.86v.86h-.86zM2 0h.86v.86h-.86zM2 1h.86v.86h-.86zM2 2h.86v.86h-.86zM2 4h.86v.86h-.86zM2 5h.86v.86h-.86zM2 6h.86v.86h-.86zM4 1h.86v.86h-.86zM4 2h.86v.86h-.86zM4 3h.86v.86h-.86zM4 4h.86v.86h-.86zM4 5h.86v.86h-.86zM5 1h.86v.86h-.86zM5 2h.86v.86h-.86zM5 4h.86v.86h-.86zM5 5h.86v.86h-.86zM6 1h.86v.86h-.86zM6 2h.86v.86h-.86zM6 4h.86v.86h-.86zM6 5h.86v.86h-.86zM7 1h.86v.86h-.86zM7 2h.86v.86h-.86zM7 4h.86v.86h-.86zM7 5h.86v.86h-.86zM8 0h.86v.86h-.86zM8 3h.86v.86h-.86zM8 6h.86v.86h-.86zM10 0h.86v.86h-.86zM10 1h.86v.86h-.86zM10 3h.86v.86h-.86zM10 5h.86v.86h-.86zM10 6h.86v.86h-.86zM12 0h.86v.86h-.86zM12 2h.86v.86h-.86zM12 3h.86v.86h-.86zM12 4h.86v.86h-.86zM12 5h.86v.86h-.86zM13 1h.86v.86h-.86zM13 2h.86v.86h-.86zM13 3h.86v.86h-.86zM13 4h.86v.86h-.86zM14 1h.86v.86h-.86zM14 2h.86v.86h-.86zM14 3h.86v.86h-.86zM14 5h.86v.86h-.86zM15 1h.86v.86h-.86zM15 2h.86v.86h-.86zM15 4h.86v.86h-.86zM15 5h.86v.86h-.86zM16 0h.86v.86h-.86zM16 3h.86v.86h-.86zM16 4h.86v.86h-.86zM16 5h.86v.86h-.86zM18 1h.86v.86h-.86zM18 2h.86v.86h-.86zM18 3h.86v.86h-.86zM18 4h.86v.86h-.86zM18 5h.86v.86h-.86zM18 6h.86v.86h-.86zM19 1h.86v.86h-.86zM19 2h.86v.86h-.86zM19 3h.86v.86h-.86zM20 1h.86v.86h-.86zM20 2h.86v.86h-.86zM20 4h.86v.86h-.86zM20 5h.86v.86h-.86zM20 6h.86v.86h-.86zM21 1h.86v.86h-.86zM21 3h.86v.86h-.86zM21 4h.86v.86h-.86zM21 5h.86v.86h-.86zM21 6h.86v.86h-.86zM22 2h.86v.86h-.86zM22 3h.86v.86h-.86zM22 4h.86v.86h-.86zM22 5h.86v.86h-.86zM22 6h.86v.86h-.86z"/><path d="M0 3h.86v.86h-.86zM1 3h.86v.86h-.86zM2 3h.86v.86h-.86zM4 0h.86v.86h-.86zM4 6h.86v.86h-.86zM5 0h.86v.86h-.86zM5 3h.86v.86h-.86zM5 6h.86v.86h-.86zM6 0h.86v.86h-.86zM6 3h.86v.86h-.86zM6 6h.86v.86h-.86zM7 0h.86v.86h-.86zM7 3h.86v.86h-.86zM7 6h.86v.86h-.86zM8 1h.86v.86h-.86zM8 2h.86v.86h-.86zM8 4h.86v.86h-.86zM8 5h.86v.86h-.86zM10 2h.86v.86h-.86zM10 4h.86v.86h-.86zM12 1h.86v.86h-.86zM12 6h.86v.86h-.86zM13 0h.86v.86h-.86zM13 5h.86v.86h-.86zM13 6h.86v.86h-.86zM14 0h.86v.86h-.86zM14 4h.86v.86h-.86zM14 6h.86v.86h-.86zM15 0h.86v.86h-.86zM15 3h.86v.86h-.86zM15 6h.86v.86h-.86zM16 1h.86v.86h-.86zM16 2h.86v.86h-.86zM16 6h.86v.86h-.86zM18 0h.86v.86h-.86zM19 0h.86v.86h-.86zM19 4h.86v.86h-.86zM19 5h.86v.86h-.86zM19 6h.86v.86h-.86zM20 0h.86v.86h-.86zM20 3h.86v.86h-.86zM21 0h.86v.86h-.86zM21 2h.86v.86h-.86zM22 0h.86v.86h-.86zM22 1h.86v.86h-.86z"/></svg></span></div></div>
+
+<h2>A · Clean<small>Inter, Tabellenziffern, dünner runder Balken</small></h2>
+<div class="hdr a"><div class="np"><b>Teardrop</b><span>Massive Attack · Mezzanine</span></div>
+<div class="row"><span class="t">2:03</span><div class="bar"></div><span class="t r">−3:27</span></div></div>
+
+<h2>B · Statement<small>große Ultralight-Ziffer, Haarlinie</small></h2>
+<div class="hdr b"><div class="np"><b>Teardrop</b><span>Massive Attack · Mezzanine</span></div>
+<div class="row"><span class="big">2:03<em> / 5:30</em></span><span class="r">−3:27</span><div class="bar"></div></div></div>
+
+<h2>C · Pill<small>Zeiten im Balken, ruhige Fläche</small></h2>
+<div class="hdr c"><div class="np"><b>Teardrop</b><span>Massive Attack · Mezzanine</span></div>
+<div class="row"><div class="bar"><div class="fill"></div><div class="in"><span>2:03</span><span class="r">−3:27</span></div></div></div></div>
+
+<h2>D · Technisch<small>Mono gesperrt, 1px-Linie mit Strich-Marker</small></h2>
+<div class="hdr d"><div class="np"><b>Teardrop</b><span>Massive Attack · Mezzanine</span></div>
+<div class="row"><span class="t">02:03</span><div class="bar"></div><span class="t r">−03:27</span></div></div>
+</body></html>
