@@ -389,8 +389,10 @@ function curPos() {
   const p = prog.base + (prog.playing ? age : 0);
   return prog.dur ? Math.min(p, prog.dur) : p;
 }
-// The times are drawn as a 5x7 dot matrix (LCD style): lit dots in the text colour, unlit ones faintly visible.
-// The text stays in the element (screen readers, copy), the SVG is only the picture of it.
+// The times: plain text by default (large light figures, see .progress in style.css). With the option "Times as
+// dot-matrix digits" (data-clock=pixel, dialogs.js) they are drawn as a 5x7 dot matrix (LCD style) instead: lit
+// dots in the text colour, unlit ones faintly visible. The text stays in the element (screen readers, copy), the
+// SVG is only the picture of it.
 const PIX_GLYPHS = {
   0: ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
   1: ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
@@ -425,10 +427,14 @@ function pixelSvg(text) {
   return `<svg class="pix" viewBox="0 0 ${w} 7" width="${w * PIX}" height="${7 * PIX}" aria-hidden="true"><path class="off" d="${off}"/><path d="${on}"/></svg>`;
 }
 const PIX = 3; // screen pixels per dot
-function setPixelText(el, text) {
-  if (el._pix === text) return;
-  el._pix = text;
-  el.innerHTML = `<span class="sr">${esc(text)}</span>` + (text ? pixelSvg(text) : '');
+const pixelClock = () => document.documentElement.dataset.clock === 'pixel';
+function setClockText(el, text) {
+  const pixel = pixelClock(),
+    key = (pixel ? 'p' : 't') + text;
+  if (el._clk === key) return;
+  el._clk = key;
+  if (pixel) el.innerHTML = `<span class="sr">${esc(text)}</span>` + (text ? pixelSvg(text) : '');
+  else el.textContent = text.replace('-', '\u2212'); // a real minus sign, as wide as the figures
 }
 // Concert mode (concert.js, loaded later) covers the header: its clock then rests, also when a reading comes in.
 const behindConcert = () => typeof isConcert === 'function' && isConcert();
@@ -436,8 +442,10 @@ function drawProgress() {
   if (behindConcert()) return;
   const seek = $('#seek');
   const pos = prog.seeking ? (+seek.value / 1000) * prog.dur : curPos();
-  setPixelText($('#elapsedL'), prog.dur || pos ? fmtClock(pos) : '');
-  setPixelText($('#elapsedR'), prog.dur ? '-' + fmtClock(prog.dur - pos) : '');
+  setClockText($('#elapsedL'), prog.dur || pos ? fmtClock(pos) : '');
+  setClockText($('#elapsedR'), prog.dur ? '-' + fmtClock(prog.dur - pos) : '');
+  const len = prog.dur && !pixelClock() ? '/ ' + fmtClock(prog.dur) : ''; // the track's length, beside the time
+  if ($('#durTotal').textContent !== len) $('#durTotal').textContent = len;
   seek.disabled = !(prog.dur && prog.seekable);
   if (!prog.seeking) seek.value = prog.dur ? Math.round((pos / prog.dur) * 1000) : 0;
   const pct = +seek.value / 10 + '%';

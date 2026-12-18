@@ -6,6 +6,12 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **Position bar**: the elapsed time is large, in a light weight, with the track's length beside it
+  ("2:03 / 5:30"), the remaining time small at the right, and under them a thin line that shows its handle while
+  the pointer is on it. The dot-matrix digits and the bar in blocks are still there: *Keyboard shortcuts → Position
+  bar → Times as dot-matrix digits*.
+
 ## [0.25.0] - 2026-12-16
 
 ### Added

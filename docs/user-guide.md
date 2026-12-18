@@ -7,8 +7,12 @@
   (small cover, title, artist and album, and the stream quality -- click the
   cover to see it full size), and the view icons at the right: **Live**
   (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**. Under it, the **position bar**:
-  elapsed time at the left, remaining time at the right (both as
-  dot-matrix digits, like a pixel LCD), and a seek bar in blocks in between.
+  the elapsed time large at the left with the track's length beside it, the
+  remaining time small at the right, and under them a thin seek line that shows
+  its handle while the pointer is on it. **Keyboard shortcuts** → **Position
+  bar** → **Times as dot-matrix digits** shows the times as dot-matrix digits,
+  like a pixel LCD, with a seek bar in blocks between them instead
+  (remembered; off by default).
 - **Library panel:** at its top, next to the title, the **search field**, and
   the list controls. **Load library** is there until a library is scanned
   (and shows the running scan with **Cancel**); after that, scanning again,
@@ -217,7 +221,7 @@ iTunes-style column browser and instant searching across everything.
   source (Radio, AirPlay, an input) is active; then next/previous skip on
   the device rather than in the track list. Seeking works on UPnP renderers, the device
   queue and local playback.
-- The LCD shows elapsed and total time, updated by polling.
+- The position bar shows elapsed, total and remaining time, updated by polling.
 
 ### Volume
 

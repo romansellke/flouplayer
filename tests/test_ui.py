@@ -1698,7 +1698,7 @@ def test_concert_mode_and_the_clock_only_tick_when_someone_can_see_them(page, ap
     assert page.text_content("#concertPos") in ("0:32", "0:33")
     page.keyboard.press("Escape")
     page.wait_for_selector("#concert", state="hidden")
-    assert page.text_content("#elapsedL .sr") in ("0:32", "0:33")  # brought up to date at once
+    assert page.text_content("#elapsedL") in ("0:32", "0:33")  # brought up to date at once
     page.evaluate("setProgress(30, 120, false, true); __ticks = {concert: 0, clock: 0}")  # paused
     page.wait_for_timeout(1200)
     assert page.evaluate("__ticks") == {"concert": 0, "clock": 0}
@@ -2174,7 +2174,7 @@ def test_the_clock_ticks_evenly_although_the_device_reports_whole_seconds(page, 
         poll();
         const seen = [];
         while (performance.now() - t0 < 11000) {
-          seen.push([performance.now(), $('#elapsedL .sr').textContent, $('#elapsedR .sr').textContent]);
+          seen.push([performance.now(), $('#elapsedL').textContent, $('#elapsedR').textContent]);
           await new Promise(r => setTimeout(r, 20));
         }
         on = false; clearTimeout(timer);
@@ -2186,6 +2186,36 @@ def test_the_clock_ticks_evenly_although_the_device_reports_whole_seconds(page, 
     lasted = [b[0] - a[0] for a, b in zip(changes[1:], changes[2:])]  # the first one began before we looked
     assert lasted and all(800 < ms < 1200 for ms in lasted), [round(ms) for ms in lasted]
     assert all(int(left.split(":")[1]) + int(right.split(":")[1]) in (0, 60) for _, left, right in changes[1:])
+
+
+def test_the_times_are_plain_figures_and_can_be_dot_matrix_digits(page, api):
+    # By default: the elapsed time, the length beside it and the remaining time as text; the option draws them as
+    # dot-matrix digits (no length then) and is remembered. The header keeps its height while nothing plays.
+    open_app(page)
+    page.evaluate("pollers.forEach(p => p.stop())")
+    height = "() => document.querySelector('.progress').getBoundingClientRect().height"
+    idle = page.evaluate(height)
+    page.evaluate("setProgress(123, 330, false, true)")
+    assert page.evaluate(height) == idle
+    assert page.text_content("#elapsedL") == "2:03" and page.text_content("#durTotal") == "/ 5:30"
+    assert page.text_content("#elapsedR") == "\u22123:27"
+    assert page.locator(".progress .pix").count() == 0 and not page.is_checked("#pixelClockToggle")
+    page.evaluate("setProgress(40, 0, false, false)")  # a radio stream: no length, nothing remaining
+    assert page.text_content("#elapsedL") == "0:40" and page.text_content("#durTotal") == ""
+    assert page.text_content("#elapsedR") == ""
+    page.evaluate("setProgress(123, 330, false, true)")
+    page.click("#keysBtn")
+    page.check("#pixelClockToggle")
+    assert page.locator("#elapsedL .pix").count() == 1 and page.text_content("#elapsedL .sr") == "2:03"
+    assert page.text_content("#elapsedR .sr") == "-3:27" and page.is_hidden("#durTotal")
+    assert page.evaluate("localStorage.getItem('flou_clock')") == "pixel"
+    page.reload()
+    page.evaluate("pollers.forEach(p => p.stop()); setProgress(123, 330, false, true)")
+    assert page.locator("#elapsedL .pix").count() == 1 and page.is_checked("#pixelClockToggle")
+    page.click("#keysBtn")
+    page.uncheck("#pixelClockToggle")
+    assert page.text_content("#elapsedL") == "2:03" and page.text_content("#durTotal") == "/ 5:30"
+    assert page.evaluate("localStorage.getItem('flou_clock')") is None
 
 
 # ---------- Queue: albums (#112) ----------

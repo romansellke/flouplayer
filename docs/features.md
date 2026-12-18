@@ -59,8 +59,10 @@ explains each point in detail.
   too), WAV, MP3, Ogg directly, AAC/ALAC (`.m4a`) converted to FLAC on the fly;
   also on **AirPlay speakers** that Linux offers as a sound output (PipeWire,
   see the [User guide](user-guide.md#airplay-speakers))
-- Transport: previous, play, pause, stop, next; **position bar** with seeking
-  in blocks; elapsed / remaining time as dot-matrix (pixel LCD) digits
+- Transport: previous, play, pause, stop, next; **position bar** with seeking:
+  the elapsed time large with the track's length beside it, the remaining time
+  small, over a thin line; optionally the times as dot-matrix (pixel LCD)
+  digits with a seek bar in blocks
 - **Volume**: the device's step as the Linn shows it plus the dB it works out
   to; ramped changes, mouse wheel, follows other controllers; greyed out as
   *Fixed volume* when the device's own volume control is switched off
