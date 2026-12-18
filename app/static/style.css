@@ -3241,3 +3241,89 @@ kbd {
     text-align: center;
   }
 }
+
+/* ---------- Gloss ----------
+   A light gloss: light from above on the surfaces, glossy accent keys and slider knobs, a faint halo around the
+   accent. Only static paint (gradients, inset edges, shadows), painted once: no backdrop blur and no animation,
+   so it costs nothing even when the window is drawn without the graphics card. --g is its strength (1; 0 turns it
+   off): the Rams themes stay flat, after the Braun devices; light themes get white light and fainter shadows. */
+:root {
+  --g: 1;
+  --g-hi: rgba(255, 255, 255, calc(0.07 * var(--g)));
+  --g-sheen: rgba(255, 255, 255, calc(0.035 * var(--g)));
+  --g-drop: 0 1px 2px rgba(0, 0, 0, calc(0.5 * var(--g))), 0 8px 24px -12px rgba(0, 0, 0, calc(0.6 * var(--g)));
+  --g-key: rgba(255, 255, 255, calc(0.28 * var(--g)));
+  --g-keyshade: rgba(0, 0, 0, calc(0.18 * var(--g)));
+  --g-glow: color-mix(in srgb, var(--accent) calc(28% * var(--g)), transparent);
+}
+:root:is(
+  [data-theme='beige'],
+  [data-theme='light-gray'],
+  [data-theme='rams'],
+  [data-theme='silver'],
+  [data-theme='white']
+) {
+  --g-hi: rgba(255, 255, 255, calc(0.7 * var(--g)));
+  --g-sheen: rgba(255, 255, 255, calc(0.22 * var(--g)));
+  --g-drop: 0 1px 2px rgba(0, 0, 0, calc(0.08 * var(--g))), 0 8px 24px -12px rgba(0, 0, 0, calc(0.22 * var(--g)));
+  --g-glow: color-mix(in srgb, var(--accent) calc(16% * var(--g)), transparent);
+}
+:root[data-theme^='rams'] {
+  --g: 0;
+}
+/* the surfaces: lit from above, with a light edge at the top */
+header,
+.facets,
+.albums {
+  background-image: linear-gradient(to bottom, var(--g-sheen), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 var(--g-hi),
+    var(--g-drop);
+}
+.albums {
+  background-image: linear-gradient(to bottom, var(--g-sheen), transparent 160px);
+}
+/* accent keys: a gloss on the upper half, a shade at the lower edge, a halo */
+.transport button[data-action='play'],
+.transport button[aria-pressed='true'],
+.iconbtn.active {
+  background-image: linear-gradient(to bottom, var(--g-key), transparent 55%, var(--g-keyshade)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--g-key),
+    inset 0 -1px 0 var(--g-keyshade),
+    0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--g))),
+    0 0 14px var(--g-glow);
+}
+/* plain buttons: a faint relief (the pickers only get the edge: their arrow is a background image) */
+button.btn-link,
+label.btn-link {
+  background-image: linear-gradient(to bottom, var(--g-sheen), transparent);
+}
+.btn-link {
+  box-shadow: inset 0 1px 0 var(--g-hi);
+}
+/* slider tracks as a shallow groove, so they stay visible on the lit surfaces; knobs as small glossy beads */
+input[type='range'] {
+  box-shadow:
+    inset 0 1px 1px rgba(0, 0, 0, calc(0.4 * var(--g))),
+    0 1px 0 var(--g-hi);
+}
+input[type='range']::-webkit-slider-thumb {
+  background-image: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, calc(0.55 * var(--g))), transparent 60%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--g))),
+    0 0 8px var(--g-glow);
+}
+/* the position line glows a little in its colour (painted again only when the time moves on, once a second) */
+.progress input[type='range'] {
+  box-shadow: none;
+}
+:root:not([data-clock='pixel']) .progress input[type='range'] {
+  filter: drop-shadow(0 0 3px var(--g-glow));
+}
+/* covers: a hairline of light around them, like a print behind glass (not in their original shape, see above) */
+.cover {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, calc(0.08 * var(--g))),
+    0 2px 8px -2px rgba(0, 0, 0, calc(0.5 * var(--g)));
+}
