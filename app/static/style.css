@@ -25,8 +25,7 @@
 
 /* Presets: palettes taken from the 43PR dotfiles themes. Default = :root above.
    'rams' and 'rams-dark' are the exception: after Dieter Rams' Braun devices -- a warm light grey case with black
-   print (dark: a black case with light print), one orange signal colour, tight corners, and a grotesque (the
-   bundled Inter) instead of the monospace type (see below the body rule). */
+   print (dark: a black case with light print), one orange signal colour, tight corners, and no gloss. */
 :root[data-theme='beige'] {
   --bg: #d1cdb7;
   --panel: #dad6c1;
@@ -398,24 +397,23 @@ body {
   height: 100%;
   overflow: hidden;
 }
+/* Type: the bundled Inter, a grotesque drawn for screens; figures keep one width so that track numbers and times
+   still line up. Matrix keeps the monospace type of a terminal, which is what it is about. */
 body {
   font:
-    13px/1.5 Iosevka,
-    'Iosevka Term',
-    'JetBrains Mono',
-    'SF Mono',
-    Menlo,
-    Consolas,
-    ui-monospace,
-    monospace;
+    13px/1.5 'Inter Variable',
+    Inter,
+    'Helvetica Neue',
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
-/* Rams: sans-serif type; figures keep one width so that track numbers and times still line up. */
-:root[data-theme^='rams'] body {
-  font-family: 'Inter Variable', Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-variant-numeric: tabular-nums;
+:root[data-theme='matrix'] body {
+  font-family: Iosevka, 'Iosevka Term', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, ui-monospace, monospace;
 }
 /* ... and the rows inside the panels follow the tight corners of the panels. */
 :root[data-theme^='rams'] :is(.picker-menu li, .facets li, .crumb, #themeMenu li, #themeMenu .sw, kbd, .libchanged-x) {
