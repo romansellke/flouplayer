@@ -7,6 +7,10 @@ All notable changes to Flou Player are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- **Inter everywhere**: the whole window uses the bundled Inter, a grotesque drawn for screens, instead of the
+  monospace type -- as the Rams themes did already. It is narrower, so the head of the library fits in one line at
+  1440 px and long titles are cut off later; track numbers and times still line up. The Matrix theme keeps the
+  monospace type; the metadata inspector and the diagnostics too.
 - **A light gloss**: the header and the panels are lit from above, with a light edge at the top and a soft shadow;
   the Play button and the active view icon have a gloss and a faint halo in the theme's colour, the slider knobs
   are small glossy beads, the position line glows a little, and the covers have a hairline of light around them.

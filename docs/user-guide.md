@@ -519,7 +519,8 @@ Nord, Catppuccin Mocha, Tokyo Night, ...). The choice is remembered.
 
 **Rams** and **Rams Dark** are the two themes that change more than the colours: after Dieter Rams' Braun
 devices they have a warm light grey case with black print (Rams Dark: a black case with light print), a
-single orange signal colour, tight corners and a sans-serif type (Inter) instead of the monospace one.
+single orange signal colour, tight corners and no gloss. **Matrix** keeps the monospace type of a terminal;
+all the others use Inter.
 
 ## Diagnostics and About
 

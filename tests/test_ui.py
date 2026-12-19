@@ -1860,9 +1860,10 @@ def test_device_ids_are_encoded_in_the_api_addresses(page, api):
 # ---------- themes ----------
 
 
-def test_the_rams_theme_is_picked_remembered_and_set_in_sans_serif(page, api):
+def test_the_rams_theme_is_picked_and_remembered(page, api):
     open_app(page)
-    assert "mono" in page.evaluate("getComputedStyle(document.body).fontFamily")
+    default_font = page.evaluate("getComputedStyle(document.body).fontFamily")
+    assert default_font.startswith('"Inter Variable"') and "mono" not in default_font  # Inter in every theme
     page.click("#themeToggle")
     page.click("#themeMenu li[data-t=rams]")
     assert not page.is_visible("#themeMenu")
@@ -1881,6 +1882,10 @@ def test_the_rams_theme_is_picked_remembered_and_set_in_sans_serif(page, api):
     page.click("#themeMenu li[data-t=rams-dark]")
     assert page.evaluate(look) == [font, "rgb(27, 27, 25)"]
     assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+
+    page.click("#themeToggle")  # Matrix keeps the monospace type of a terminal
+    page.click("#themeMenu li[data-t=matrix]")
+    assert "monospace" in page.evaluate("getComputedStyle(document.body).fontFamily")
 
 
 # ---------- device events ----------
