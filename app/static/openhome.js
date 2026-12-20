@@ -183,11 +183,19 @@ const devQuiet = (last, force) =>
   !force && queue.supported && queue.active && last.sig === devSig() && Date.now() - last.at < DEV_QUIET_MS;
 const streamLast = { sig: '', at: 0 },
   capsLast = { sig: '', at: 0 };
+// The quality line keeps its room while it is empty for a moment (a track change: the device reports nothing
+// until the next track plays, or a reading that failed), so that the header doesn't shrink and grow again; it goes
+// (.none) only where the output device reports no stream details at all (this computer, a plain UPnP renderer).
+function showQuality(text, reported = true) {
+  const el = $('#npQuality');
+  if (text) el.textContent = text;
+  el.classList.toggle('hidden', !text);
+  el.classList.toggle('none', !reported);
+}
 async function pollStream(force = true) {
-  const d = dev2(),
-    el = $('#npQuality');
+  const d = dev2();
   if (!d) {
-    el.classList.add('hidden');
+    showQuality('', false);
     return;
   }
   if (devQuiet(streamLast, force)) return;
@@ -203,8 +211,7 @@ async function pollStream(force = true) {
           r.bit_rate && `${Math.round(r.bit_rate / 1000)} kbps`,
         ].filter(Boolean)
       : [];
-    el.textContent = parts.join(' · ');
-    el.classList.toggle('hidden', !parts.length);
+    showQuality(parts.join(' · '), r.supported);
     // Playback the device started itself (a pin, radio, another controller): the queue poll doesn't cover it, so follow the device's own title.
     const n = r.supported && r.now;
     if (n && !isLocal() && !(queue.supported && queue.active)) {
@@ -213,7 +220,7 @@ async function pollStream(force = true) {
       setNowCover(n.art);
     }
   } catch (e) {
-    el.classList.add('hidden');
+    showQuality('', !$('#npQuality').classList.contains('none'));
   }
 }
 

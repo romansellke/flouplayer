@@ -475,6 +475,26 @@ def test_device_controls_appear_only_for_an_openhome_device(page, api):
     assert page.inner_text("#npQuality") == "FLAC · 44.1 kHz · 16 bit · 1011 kbps"
 
 
+def test_the_header_keeps_its_height_when_the_track_changes(page, api):
+    # A track change: the device reports no stream details until the next track plays, the next track may have no
+    # cover, no artist and album. The quality line keeps its room meanwhile, so the header doesn't shrink and grow.
+    device_routes(api)
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#npQuality:not(.hidden)")
+    height = "() => document.querySelector('header').getBoundingClientRect().height"
+    playing = page.evaluate(height)
+    api.routes["/stream"] = {"supported": True, "codec": "", "sample_rate": 0, "bit_depth": 0, "bit_rate": 0}
+    page.evaluate("pollStream()")
+    page.wait_for_selector("#npQuality.hidden", state="attached")
+    page.evaluate("$('#playingSub').textContent = ''; setNowCover('')")
+    assert page.evaluate(height) == playing and page.is_hidden("#npQuality")
+    api.routes["/stream"] = {"supported": False}  # an output device without stream details: the line goes
+    page.evaluate("pollStream()")
+    page.wait_for_selector("#npQuality.none", state="attached")
+    assert page.evaluate("getComputedStyle(document.querySelector('#npQuality')).display") == "none"
+
+
 def test_standby_source_pins_and_mute_send_the_right_requests(page, api):
     device_routes(api)
     open_app(page)
