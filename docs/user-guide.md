@@ -4,9 +4,9 @@
 
 - **Header:** at the left the transport buttons (previous, play, pause, stop, next), apart from them the
   volume: the mute button, a thin slider filled up to the level, and the level as a large figure with the dB
-  under it; under them the elapsed time, large, with the track's length beside it. At the right the view icons:
-  **Live** (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**,
-  and under them the remaining time. In the middle, over both rows, the display of the current track: the cover
+  under it; under them the elapsed time, large, with the track's length beside it. At the right the **Queue**
+  with its number of tracks beside the icon, then, apart from it by a thin line, the view icons: **Live** (folder
+  tree), **Library** (folder), **TIDAL** and **Radio**; under them the remaining time. In the middle, over both rows, the display of the current track: the cover
   (click it to see it full size), the title, artist and album, and the stream quality. In a narrow window the
   cover and the title get a row of their own. Under all of it the **position bar**: a thin seek line that shows
   its handle while the pointer is on it. **Keyboard shortcuts** → **Position
@@ -399,7 +399,7 @@ Fix the tags at the source (for example with a tag editor), then rescan.
 
 ## The queue (OpenHome playlist)
 
-Hover over the **Queue** icon (in the header, next to Live and Library) for a short explanation. The queue is not kept
+Hover over the **Queue** icon (in the header, at the left of the view icons) for a short explanation. The queue is not kept
 by Flou Player: it is the playlist stored **on the output device**, so it
 exists only on Linn/OpenHome devices (not on Marantz, Sonos or "This
 computer"), keeps playing when the app is closed, and is shared with other

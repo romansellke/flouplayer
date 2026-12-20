@@ -146,9 +146,11 @@ def test_search_queue_and_library_buttons_have_their_own_places(page, api):
     open_app(page)
     page.wait_for_selector(".album")
     page.keyboard.press("Escape")  # the device menu (nothing chosen)
-    # the search in the head of the Library, the queue as a view icon next to Live and Library
+    # the search in the head of the Library, the queue at the left of the view icons, apart from them
     assert page.evaluate("!!document.querySelector('#search').closest('.sectionhead')")
     assert page.evaluate("document.querySelector('#tabQueue').parentElement.className") == "modes"
+    assert page.evaluate("document.querySelector('.modes').firstElementChild.id") == "tabQueue"
+    assert page.evaluate("document.querySelector('#tabQueue').nextElementSibling.className") == "modesep"
     # with a library loaded, Load library (again) and Clear library are in the ⋯ menu
     assert not page.is_visible("#loadLibrary") and not page.is_visible("#clearLibrary")
     page.click("#libMore")
@@ -1927,6 +1929,23 @@ def test_a_cover_address_cannot_add_css_of_its_own(page, api):
     page.evaluate(f"setNowCover({evil!r})")
     assert page.evaluate("getComputedStyle(document.querySelector('#npCover')).position") != "fixed"
     assert "a.png%27%29" in page.evaluate("document.querySelector('#npCover').style.backgroundImage")
+
+
+def test_the_queue_count_stands_beside_its_icon_apart_from_the_views(page, api):
+    # The number of tracks is in the button, beside the icon, and never reaches into the view icons next to it.
+    entries = [
+        {"id": i, "uri": f"u{i}", "title": f"T{i}", "artist": "", "album": "", "album_art": "", "duration": "0:03:00"}
+        for i in range(1, 1235)
+    ]
+    api.routes["/queue"] = {"active": True, "token": 1, "entries": entries, "current_id": 1, "state": "Playing"}
+    start_cached_with_player(page, api, [dict(track(1, album_artist="Band"), id="c1")])
+    page.wait_for_selector("#queueCount:not(.hidden)")
+    box = page.evaluate("""() => { const r = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+        return { q: r('#tabQueue'), n: r('#queueCount'), icon: r('#tabQueue svg'), sep: r('.modesep'), live: r('#tabLive') } }""")
+    assert page.inner_text("#queueCount") == "1234"
+    assert box["q"]["left"] <= box["icon"]["left"] < box["n"]["left"] and box["n"]["right"] <= box["q"]["right"]
+    assert box["q"]["top"] <= box["n"]["top"] and box["n"]["bottom"] <= box["q"]["bottom"]  # inside the button
+    assert box["q"]["right"] < box["sep"]["left"] < box["live"]["left"]  # then the hairline, then the views
 
 
 def test_one_missed_queue_poll_does_not_switch_the_queue_off(page, api):
