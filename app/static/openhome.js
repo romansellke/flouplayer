@@ -310,22 +310,24 @@ async function firmwareLine(d) {
   }
 }
 
-// The maker's logo at the bottom right (OpenHome Product.Manufacturer: a Linn device names one), while its device
-// is the output device. A logo on a clear background is drawn as a mask in the theme's colour, like the icons beside
-// it; one on a solid background (a photo, a white box) as it is. Nothing shows where the device names none.
-// Size: a wide logo (a word) 13px high, a square or upright one (an emblem over a word, like Linn's) up to 22px,
-// at most 78px wide -- about the same weight either way.
+// The maker's logo in the device chip at the bottom left (OpenHome Product.Manufacturer: a Linn device names one), in
+// place of the output device icon, while its device is the output device. A logo on a clear background is drawn as
+// a mask in the chip's colour, like the icons beside it; one on a solid background (a photo, a white box) as it is.
+// The output device icon stays where the device names none.
+// Size: a wide logo (a word) 13px high like the icons, a square or upright one (an emblem over a word, like Linn's)
+// up to 20px, at most 64px wide -- about the same weight either way.
 let makerToken = 0;
 function makerBox(ratio) {
-  const h = ratio <= 1 ? 22 : ratio >= 3 ? 13 : 22 - (ratio - 1) * 4.5;
-  return h * ratio > 78 ? { w: 78, h: 78 / ratio } : { w: h * ratio, h };
+  const h = ratio <= 1 ? 20 : ratio >= 3 ? 13 : 20 - (ratio - 1) * 3.5;
+  return h * ratio > 64 ? { w: 64, h: 64 / ratio } : { w: h * ratio, h };
 }
 async function loadMaker() {
   const d = dev2(),
-    el = $('#makerLogo'),
     token = ++makerToken;
-  el.classList.add('hidden');
-  el.removeAttribute('style');
+  if (chipLogo) {
+    chipLogo = null; // devices.js
+    drawDevChip();
+  }
   if (!d) return;
   try {
     const m = await api(`/api/devices/${encodeURIComponent(d)}/maker`);
@@ -343,16 +345,16 @@ async function loadMaker() {
       h = img.naturalHeight;
     const clear = !w || !h || clearEdges(img, w, h);
     const box = makerBox(w && h ? w / h : 3);
-    el.classList.toggle('mask', clear);
-    el.style.setProperty('--logo', `url('${cssUrl(clear && w && h ? boldMask(img, box) : url)}')`);
-    el.style.width = Math.round(box.w) + 'px';
-    el.style.height = Math.round(box.h) + 'px';
-    el.title = m.name || '';
-    el.setAttribute('aria-label', m.name || 'Maker');
-    el.classList.remove('hidden');
+    chipLogo = {
+      url: clear && w && h ? boldMask(img, box) : url,
+      w: Math.round(box.w),
+      h: Math.round(box.h),
+      mask: clear,
+      name: m.name || '',
+    };
+    drawDevChip();
   } catch (e) {
     if (token !== makerToken) return;
-    el.classList.add('hidden');
     log(`The maker's logo is not shown: ${e.message}`, 'warn');
   }
 }

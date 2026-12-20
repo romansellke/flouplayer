@@ -19,20 +19,22 @@
   **Clear library** and **Columns** are in the **⋯** menu.
 - **Status line** (very bottom of the window): at its left the **device
   chip** with the chosen media server and output device (a dot shows whether
-  the output device is on or in standby). A click opens the **device menu**
+  the output device is on or in standby). The media server shows its own
+  icon there, as in the picker (the server symbol where it has none, or it
+  doesn't load). Where the output device names its
+  maker with a logo -- a Linn device does -- the **maker's logo** stands in
+  place of the output device icon, before its name: Flou Player fetches it once
+  and draws it in the chip's colour where its background is clear (Linn's
+  emblem over the word, a little taller than the text). Where the device names
+  no logo, or it can't be fetched, the icon stays; the log in the Diagnostics
+  dialog says why. A click on the chip opens the **device menu**
   above it: the media server and output device pickers (with each device's own
   icon, taken from its UPnP description), the output device's **Source**
   dropdown, **Pins** and **power** button (OpenHome devices), and **Search
   devices**. Esc or a click elsewhere closes it. While no device is chosen
   (the first start) the chip is highlighted and the menu opens by itself.
   Next to the chip: what is loaded -- in Library mode the number of tracks and
-  when the library was scanned. At the right, before the icons, the **maker's
-  logo** while its device is the output device -- a Linn device names its maker
-  with a logo, which Flou Player fetches once and draws in the colour of the
-  status line where its background is clear (Linn's emblem over the word, a
-  little taller than the text). Where the device names no logo, or it can't be
-  fetched, nothing shows; the log in the Diagnostics dialog says why. At its
-  right end are the less used functions:
+  when the library was scanned. At its right end are the less used functions:
   **Library health**, **Keyboard shortcuts**, **Diagnostics**, **About** and the
   **theme** picker.
 - **Main area:** the library (column browser plus album list) or the queue,

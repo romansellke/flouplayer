@@ -855,6 +855,28 @@ input[type='range']:hover::-webkit-slider-thumb {
   height: 13px;
   flex: 0 0 auto;
 }
+/* The media server's own icon (devices.js): a little larger than the symbols, reaching into the chip's padding, so
+   the chip keeps its height. */
+.devchip .devicon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: -2.5px 0;
+  object-fit: contain;
+}
+/* The output device's maker logo (a Linn logo), in place of its icon (openhome.js): in the chip's colour where the
+   logo has a clear background (a mask), as it is otherwise. An upright one reaches into the chip's padding, so the
+   chip keeps its height. */
+.devchip .makerlogo {
+  flex: 0 0 auto;
+  margin: -3px 0;
+  background: var(--logo) center / contain no-repeat;
+}
+.devchip .makerlogo.mask {
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
 .devchip .devname {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1202,22 +1224,6 @@ button.btn:active {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-/* The output device's maker (a Linn logo), at the left of the icons: 13 to 22px high by its shape, in the colour of
-   the status bar's text where the logo has a clear background (a mask), as it is otherwise (openhome.js). */
-.makerlogo {
-  flex: 0 0 auto;
-  height: 13px;
-  background: var(--logo) center / contain no-repeat;
-  opacity: 0.85;
-}
-.makerlogo.mask {
-  background: currentColor;
-  -webkit-mask: var(--logo) center / contain no-repeat;
-  mask: var(--logo) center / contain no-repeat;
-}
-.makerlogo.hidden {
-  display: none;
 }
 /* The rarely used functions (Library health, shortcuts, Diagnostics, About, themes) live at the right end of the status bar */
 .footicons {
