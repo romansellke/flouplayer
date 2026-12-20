@@ -149,8 +149,10 @@ async function buildReport() {
     try {
       const x = await api(`/api/devices/${encodeURIComponent(d)}/services`);
       lines.push('', `Output device: ${x.name} (${x.model || '?'})`);
-      const fw = await firmwareLine(d);
+      const fw = await firmwareLine(d),
+        mk = await makerLine(d);
       if (fw) lines.push(fw);
+      if (mk) lines.push(mk);
       (x.peers || []).forEach((p) =>
         lines.push(`  ${p.name} @ ${p.location}`, ...p.service_types.map((t) => '    ' + t)),
       );
@@ -170,10 +172,12 @@ $('#diagDevice').onclick = async () => {
   if (!d || isLocal()) return log('Select an output device first.', 'warn');
   try {
     const x = await api(`/api/devices/${encodeURIComponent(d)}/services`);
-    const fw = await firmwareLine(d);
+    const fw = await firmwareLine(d),
+      mk = await makerLine(d);
     log(
       `Output device: ${x.name}\n` +
         (fw ? fw + '\n' : '') +
+        (mk ? mk + '\n' : '') +
         (x.peers || [])
           .map((p) => `${p.name} @ ${p.location}\n` + p.service_types.map((t) => '  ' + t).join('\n'))
           .join('\n'),

@@ -310,7 +310,66 @@ async function firmwareLine(d) {
   }
 }
 
+// The maker's logo at the bottom right (OpenHome Product.Manufacturer: a Linn device names one), while its device
+// is the output device. A logo on a clear background is drawn as a mask in the theme's colour, like the icons beside
+// it; one on a solid background (a photo, a white box) as it is. Nothing shows where the device names none.
+let makerToken = 0;
+async function loadMaker() {
+  const d = dev2(),
+    el = $('#makerLogo'),
+    token = ++makerToken;
+  el.classList.add('hidden');
+  el.removeAttribute('style');
+  if (!d) return;
+  try {
+    const m = await api(`/api/devices/${encodeURIComponent(d)}/maker`);
+    if (!m.supported || !m.logo || token !== makerToken) return;
+    const url = `/api/devices/${encodeURIComponent(d)}/maker/logo`;
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (token !== makerToken) return;
+    const w = img.naturalWidth,
+      h = img.naturalHeight;
+    const clear = !w || !h || clearEdges(img, w, h);
+    const ratio = w && h ? Math.min(Math.max(w / h, 1), 6) : 3; // 13px high, at most 78px wide
+    el.classList.toggle('mask', clear);
+    el.style.setProperty('--logo', `url('${cssUrl(url)}')`);
+    el.style.width = Math.round(13 * ratio) + 'px';
+    el.title = m.name || '';
+    el.setAttribute('aria-label', m.name || 'Maker');
+    el.classList.remove('hidden');
+  } catch (e) {
+    if (token === makerToken) el.classList.add('hidden');
+  }
+}
+// The maker as the device names it, for the Device info log and the report.
+async function makerLine(d) {
+  try {
+    const m = await api(`/api/devices/${encodeURIComponent(d)}/maker`);
+    return m.supported ? `Maker: ${m.name || '?'} -- logo: ${m.image || 'none'}` : '';
+  } catch (e) {
+    return '';
+  }
+}
+// Whether the image's border is transparent: its corners and the middle of each edge.
+function clearEdges(img, w, h) {
+  const cw = Math.min(w, 240),
+    ch = Math.max(1, Math.round((h * cw) / w)),
+    c = document.createElement('canvas');
+  c.width = cw;
+  c.height = ch;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, cw, ch);
+  const xs = [0, cw >> 1, cw - 1],
+    ys = [0, ch >> 1, ch - 1];
+  return xs.every((x) =>
+    ys.every((y) => (x !== xs[1] || y !== ys[1] ? g.getImageData(x, y, 1, 1).data[3] < 32 : true)),
+  );
+}
+
 function refreshDeviceExtras() {
+  loadMaker();
   loadSources();
   loadPins();
   pollStream();

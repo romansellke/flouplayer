@@ -512,6 +512,59 @@ def test_standby_source_pins_and_mute_send_the_right_requests(page, api):
     assert api.actions() == ["standby:0", "set_source:0", "invoke_pin:3", "mute:1"]
 
 
+MAKER = {"supported": True, "name": "Linn Products Ltd", "url": "http://www.linn.co.uk", "image": "x", "logo": True}
+
+
+def serve_logo(page, svg):
+    page.route("**/maker/logo", lambda r: r.fulfill(body=svg, content_type="image/svg+xml"))
+
+
+def test_the_makers_logo_shows_at_the_bottom_for_its_device(page, api):
+    # A logo on a clear background takes the theme's colour (a mask), like the icons beside it.
+    device_routes(api, **{"/maker": MAKER})
+    serve_logo(
+        page,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30"><rect x="10" y="6" width="100" height="18"/></svg>',
+    )
+    open_app(page)
+    assert page.is_hidden("#makerLogo")
+    select_renderer(page)
+    page.wait_for_selector("#makerLogo:not(.hidden)")
+    logo = page.evaluate("""() => { const e = document.querySelector('#makerLogo'), r = e.getBoundingClientRect();
+        return { w: r.width, h: r.height, mask: e.classList.contains('mask'), title: e.title,
+                 next: e.nextElementSibling.className, bar: e.parentElement.className,
+                 bg: getComputedStyle(e).backgroundColor, text: getComputedStyle(e.parentElement).color } }""")
+    assert (logo["w"], logo["h"], logo["title"]) == (52, 13, "Linn Products Ltd")  # 13px high, its shape kept
+    assert logo["mask"] and logo["bg"] == logo["text"]  # in the status bar's colour
+    assert logo["bar"] == "statusbar" and logo["next"] == "footicons"  # at the left of the icons
+    page.evaluate("""() => { const s = document.querySelector('#renderer'); s.value = '__local__';
+                             s.dispatchEvent(new Event('change')) }""")
+    page.wait_for_selector("#makerLogo.hidden", state="attached")  # this computer: no maker
+
+
+def test_a_logo_on_a_solid_background_is_shown_as_it_is(page, api):
+    device_routes(api, **{"/maker": MAKER})
+    serve_logo(
+        page,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#fff"/></svg>',
+    )
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#makerLogo:not(.hidden)")
+    assert not page.evaluate("document.querySelector('#makerLogo').classList.contains('mask')")
+    assert page.evaluate("document.querySelector('#makerLogo').getBoundingClientRect().width") == 13
+
+
+def test_no_logo_where_the_device_names_none(page, api):
+    device_routes(api, **{"/maker": dict(MAKER, image="", logo=False)})
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#pinsBox:not(.hidden)")
+    page.wait_for_timeout(200)
+    assert page.is_hidden("#makerLogo")
+    assert not any("maker/logo" in r for r in api.requests)
+
+
 def test_buttons_the_source_cant_do_are_greyed_out(page, api):
     device_routes(api)
     open_app(page)
@@ -2213,12 +2266,27 @@ def test_the_clock_ticks_evenly_although_the_device_reports_whole_seconds(page, 
     assert all(int(left.split(":")[1]) + int(right.split(":")[1]) in (0, 60) for _, left, right in changes[1:])
 
 
+def test_the_cover_and_the_title_reach_down_beside_the_time(page, api):
+    # The header is a grid: the cover and the title take the middle over both rows, beside the transport keys and
+    # beside the time under them. In a narrow window they get a row of their own, with a smaller cover.
+    open_app(page)
+    page.evaluate("pollers.forEach(p => p.stop()); setProgress(98, 400, false, true)")
+    page.evaluate("setNowCover('data:image/gif;base64,R0lGODlhAQABAAAAACw=')")
+    box = "s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom, r.width] }"
+    cover, transport, time = (page.evaluate(box, s) for s in ("#npCover", ".transport", ".progress .timepair"))
+    assert cover[2] == 96
+    assert cover[0] < transport[1] and cover[1] > time[0]  # beside the transport keys and beside the time
+    page.set_viewport_size({"width": 1000, "height": 700})
+    cover, transport, time = (page.evaluate(box, s) for s in ("#npCover", ".transport", ".progress .timepair"))
+    assert cover[2] == 72 and transport[1] <= cover[0] and cover[1] <= time[0]  # a row of its own
+
+
 def test_the_times_are_plain_figures_and_can_be_dot_matrix_digits(page, api):
     # By default: the elapsed time, the length beside it and the remaining time as text; the option draws them as
     # dot-matrix digits (no length then) and is remembered. The header keeps its height while nothing plays.
     open_app(page)
     page.evaluate("pollers.forEach(p => p.stop())")
-    height = "() => document.querySelector('.progress').getBoundingClientRect().height"
+    height = "() => document.querySelector('header').getBoundingClientRect().height"
     idle = page.evaluate(height)
     page.evaluate("setProgress(123, 330, false, true)")
     assert page.evaluate(height) == idle

@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+from urllib.parse import urljoin, urlparse
 
-from fastapi import APIRouter, HTTPException
+import requests
+from fastapi import APIRouter, HTTPException, Response
 
 from app import events
 from app.didl import parse_didl
@@ -202,3 +204,79 @@ def firmware(device_id: str):
             else None
         ),
     }
+
+
+# ---------- The maker's logo (OpenHome Product.Manufacturer) ----------
+# A Linn device names its maker with an image (ImageUri), shown at the bottom of the window while it is the output
+# device. The image is fetched here, not by the page: the page draws it as a mask in the theme's colour, and a mask
+# from another origin needs CORS headers the maker's server doesn't send. Both are kept per device: they don't
+# change while the app runs.
+_makers: dict = {}
+_logos: dict = {}
+LOGO_MAX_BYTES = 512 * 1024
+
+
+def _maker(device_id):
+    if device_id in _makers:
+        return _makers[device_id]
+    d = devices.get(device_id)
+    if not d:
+        raise HTTPException(404, "Device not found")
+    prod = _openhome_service(d, "Product")
+    if not prod:
+        out = {"supported": False}
+    else:
+        try:
+            r = prod.Manufacturer()
+        except Exception as e:
+            raise HTTPException(502, f"Could not read the manufacturer: {e}")  # not kept: may work next time
+        image = (r.get("ImageUri") or "").strip()
+        base = getattr(d, "_url_base", "") or getattr(d, "location", "")  # for an address relative to the device
+        image = urljoin(base, image) if image else ""
+        out = {
+            "supported": True,
+            "name": (r.get("Name") or "").strip(),
+            "url": (r.get("Url") or "").strip(),
+            "image": image if urlparse(image).scheme in ("http", "https") else "",
+        }
+    _makers[device_id] = out
+    return out
+
+
+@router.get("/api/devices/{device_id}/maker")
+def maker(device_id: str):
+    """The device's maker: name, web address and whether there is a logo (/maker/logo)."""
+    m = _maker(device_id)
+    if not m["supported"]:
+        return m
+    return {"supported": True, "name": m["name"], "url": m["url"], "image": m["image"], "logo": bool(m["image"])}
+
+
+@router.get("/api/devices/{device_id}/maker/logo")
+def maker_logo(device_id: str):
+    """The maker's logo, fetched once from the address the device names."""
+    if device_id not in _logos:
+        url = _maker(device_id).get("image")
+        if not url:
+            raise HTTPException(404, "The device names no logo")
+        try:
+            with requests.get(url, timeout=8, stream=True) as r:
+                r.raise_for_status()
+                kind = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                body = r.raw.read(LOGO_MAX_BYTES + 1, decode_content=True)
+        except Exception as e:
+            raise HTTPException(502, f"Could not fetch the logo: {e}")  # not kept: may work next time
+        if not kind.startswith("image/") or len(body) > LOGO_MAX_BYTES:
+            raise HTTPException(502, "The logo is not an image, or too large")
+        _logos[device_id] = (body, kind)
+    body, kind = _logos[device_id]
+    # An SVG from the network may carry scripts: they never run here, even when the address is opened on its own.
+    return Response(
+        body,
+        media_type=kind,
+        headers={
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "max-age=86400",
+        },
+    )
