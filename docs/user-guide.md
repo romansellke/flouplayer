@@ -29,8 +29,10 @@
   when the library was scanned. At the right, before the icons, the **maker's
   logo** while its device is the output device -- a Linn device names its maker
   with a logo, which Flou Player fetches once and draws in the colour of the
-  status line where its background is clear. Where the device names no logo,
-  nothing shows. At its right end are the less used functions:
+  status line where its background is clear (Linn's emblem over the word, a
+  little taller than the text). Where the device names no logo, or it can't be
+  fetched, nothing shows; the log in the Diagnostics dialog says why. At its
+  right end are the less used functions:
   **Library health**, **Keyboard shortcuts**, **Diagnostics**, **About** and the
   **theme** picker.
 - **Main area:** the library (column browser plus album list) or the queue,

@@ -552,7 +552,30 @@ def test_a_logo_on_a_solid_background_is_shown_as_it_is(page, api):
     select_renderer(page)
     page.wait_for_selector("#makerLogo:not(.hidden)")
     assert not page.evaluate("document.querySelector('#makerLogo').classList.contains('mask')")
-    assert page.evaluate("document.querySelector('#makerLogo').getBoundingClientRect().width") == 13
+    assert page.evaluate("document.querySelector('#makerLogo').getBoundingClientRect().width") == 22  # square: 22px
+
+
+def test_an_upright_logo_is_taller_with_its_lines_made_stronger(page, api):
+    # Linn's logo: an emblem over the word, 50x70 px, drawn with 1px lines. 13px high it was a faint speck.
+    device_routes(api, **{"/maker": MAKER})
+    serve_logo(
+        page,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="70"><rect x="10" y="10" width="30" height="50"'
+        ' fill-opacity=".4"/></svg>',
+    )
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#makerLogo:not(.hidden)")
+    logo = page.evaluate("""() => { const e = document.querySelector('#makerLogo'), r = e.getBoundingClientRect();
+        return { w: r.width, h: r.height, mask: getComputedStyle(e).maskImage } }""")
+    assert (logo["w"], logo["h"]) == (16, 22)
+    assert logo["mask"].startswith('url("data:image/png')  # drawn again at its size, the lines stronger
+    alpha = page.evaluate("""async () => { const img = new Image();
+        img.src = getComputedStyle(document.querySelector('#makerLogo')).maskImage.slice(5, -2); await img.decode();
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+        return Math.max(...g.getImageData(0, 0, c.width, c.height).data.filter((_, i) => i % 4 === 3)) }""")
+    assert alpha > 0.4 * 255 * 2  # 40% drawn at about 90%
 
 
 def test_no_logo_where_the_device_names_none(page, api):

@@ -252,23 +252,43 @@ def maker(device_id: str):
     return {"supported": True, "name": m["name"], "url": m["url"], "image": m["image"], "logo": bool(m["image"])}
 
 
+def _fetch_logo(url):
+    """(body, content type) of an image at url; HTTPException(502) with the reason when it is none."""
+    try:
+        with requests.get(url, timeout=8, stream=True) as r:
+            if r.status_code >= 400:
+                raise HTTPException(502, f"The logo's address answered HTTP {r.status_code} ({url})")
+            kind = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            body = r.raw.read(LOGO_MAX_BYTES + 1, decode_content=True)
+            final = getattr(r, "url", url) or url  # after redirects
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(502, f"Could not fetch the logo: {e}")
+    if not kind.startswith("image/"):
+        raise HTTPException(502, f"The logo's address answered {kind or 'no type'}, not an image ({final})")
+    if len(body) > LOGO_MAX_BYTES:
+        raise HTTPException(502, f"The logo is larger than {LOGO_MAX_BYTES // 1024} KB ({final})")
+    return body, kind
+
+
 @router.get("/api/devices/{device_id}/maker/logo")
 def maker_logo(device_id: str):
-    """The maker's logo, fetched once from the address the device names."""
+    """The maker's logo, fetched once from the address the device names. A device names an address of the time it
+    was made: where http:// no longer answers with the image, the same address over https:// is tried."""
     if device_id not in _logos:
         url = _maker(device_id).get("image")
         if not url:
             raise HTTPException(404, "The device names no logo")
         try:
-            with requests.get(url, timeout=8, stream=True) as r:
-                r.raise_for_status()
-                kind = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-                body = r.raw.read(LOGO_MAX_BYTES + 1, decode_content=True)
-        except Exception as e:
-            raise HTTPException(502, f"Could not fetch the logo: {e}")  # not kept: may work next time
-        if not kind.startswith("image/") or len(body) > LOGO_MAX_BYTES:
-            raise HTTPException(502, "The logo is not an image, or too large")
-        _logos[device_id] = (body, kind)
+            _logos[device_id] = _fetch_logo(url)
+        except HTTPException as first:  # not kept: may work next time
+            if not url.lower().startswith("http://"):
+                raise
+            try:
+                _logos[device_id] = _fetch_logo("https://" + url[len("http://") :])
+            except HTTPException:
+                raise first from None
     body, kind = _logos[device_id]
     # An SVG from the network may carry scripts: they never run here, even when the address is opened on its own.
     return Response(

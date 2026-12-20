@@ -1203,8 +1203,8 @@ button.btn:active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The output device's maker (a Linn logo), at the left of the icons: 13px high, in the colour of the status bar's
-   text where the logo has a clear background (a mask), as it is otherwise (openhome.js). */
+/* The output device's maker (a Linn logo), at the left of the icons: 13 to 22px high by its shape, in the colour of
+   the status bar's text where the logo has a clear background (a mask), as it is otherwise (openhome.js). */
 .makerlogo {
   flex: 0 0 auto;
   height: 13px;
