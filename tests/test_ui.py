@@ -96,6 +96,21 @@ def test_the_chosen_devices_are_remembered_and_shown(page, api):
     assert picker_labels(page)[0] == "Music Server · MinimServer"
 
 
+def test_a_model_already_in_the_name_is_not_repeated(page, api):
+    # A Linn device calls itself "Linn Majik DSM", model "Majik DSM": shown as the Linn app does.
+    majik = dict(PLAYER, id="majik", name="Linn Majik DSM", model="Majik DSM")
+    api.routes.update({"discover": {"devices": [SERVER, majik]}})
+    open_app(page)
+    open_devices(page)
+    page.click("#discover")
+    page.wait_for_function("document.querySelectorAll('#renderer option').length > 2")
+    pick(page, "server", 2)
+    pick(page, "renderer", 3)
+    assert picker_labels(page) == ["Music Server · MinimServer", "Linn Majik DSM"]
+    chip = page.inner_text("#devChip")
+    assert "Linn Majik DSM" in chip and "Majik DSM ·" not in chip and "· Majik DSM" not in chip
+
+
 def test_the_devices_are_chosen_in_the_menu_of_the_status_bar(page, api):
     # first start: nothing chosen, so the chip is highlighted and its menu is open
     api.routes.update({"discover": {"devices": [SERVER, PLAYER]}, "browse": browse({"0": []})})

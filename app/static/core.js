@@ -224,8 +224,15 @@ function isLocal() {
   return $('#renderer').value === LOCAL_RENDERER_ID;
 }
 
+// "Name · Model", but only the name where it already holds the model: a Linn device calls itself "Linn Majik DSM",
+// model "Majik DSM" -- shown as the Linn app does, not as "Linn Majik DSM · Majik DSM".
+function deviceLabel(d) {
+  const name = d.name || '',
+    model = (d.model || '').trim();
+  return model && !name.toLowerCase().includes(model.toLowerCase()) ? `${name} · ${model}` : name;
+}
 function deviceOption(d) {
-  return `<option value="${esc(d.id)}" data-icon="${esc(d.icon || '')}">${esc(d.name)}${d.model ? ' · ' + esc(d.model) : ''}</option>`;
+  return `<option value="${esc(d.id)}" data-icon="${esc(d.icon || '')}">${esc(deviceLabel(d))}</option>`;
 }
 // Filling a device list again (a new search) keeps the device that is selected, if it is still there, without a
 // 'change' event: nothing changed, so the open folder, the queue and the device readings stay as they are.

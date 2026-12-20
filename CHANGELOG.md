@@ -41,6 +41,9 @@ All notable changes to Flou Player are documented here. The format follows
   the cover (72 px) and the title get a row of their own.
 
 ### Fixed
+- **A device's model is not repeated after its name**: the device chip and the device pickers show "Name · Model",
+  and a Linn device, which calls itself "Linn Majik DSM", model "Majik DSM", showed as "Linn Majik DSM · Majik DSM".
+  Where the name already holds the model, only the name is shown, as the Linn app does.
 - **The header no longer jumps when the track changes**: while the device switches tracks it can report no stream
   details for a moment; the quality line under the title then went and came back, and the header with everything under
   it shrank by a few pixels and grew again. The line now keeps its room while it is empty, and so do the title and
