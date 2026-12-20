@@ -123,9 +123,11 @@ def device_json(key, d):
     ]
     is_server = any("contentdirectory" in x.lower() for x in sv)
     is_renderer = any(x in " ".join(sv).lower() for x in ["avtransport", "openhome", "playlist"])
+    friendly = getattr(d, "friendly_name", key)
     return {
         "id": key,
-        "name": getattr(d, "friendly_name", key),
+        "name": _room(d) or friendly,
+        "friendly_name": friendly,
         "manufacturer": getattr(d, "manufacturer", None),
         "model": getattr(d, "model_name", None),
         "server": is_server,
@@ -133,6 +135,18 @@ def device_json(key, d):
         "icon": device_icon(d),
         "services": sv,
     }
+
+
+def _room(d):
+    """The room the user gave an OpenHome player (Product service), as the Linn app names it; "" where unknown.
+    A Linn player's UPnP name is "Linn <room>" ("Linn Living room"), next to the Linn logo and with its model
+    ("Majik DSM") beside it that read as "Linn Linn Majik DSM" for a room called "Linn Majik DSM"."""
+    if not _has_openhome_product(d):
+        return ""
+    try:
+        return (_openhome_service(d, "Product").Product().get("Room") or "").strip()
+    except Exception:
+        return ""
 
 
 def _has_openhome_product(d):
