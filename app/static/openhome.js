@@ -313,7 +313,13 @@ async function firmwareLine(d) {
 // The maker's logo at the bottom right (OpenHome Product.Manufacturer: a Linn device names one), while its device
 // is the output device. A logo on a clear background is drawn as a mask in the theme's colour, like the icons beside
 // it; one on a solid background (a photo, a white box) as it is. Nothing shows where the device names none.
+// Size: a wide logo (a word) 13px high, a square or upright one (an emblem over a word, like Linn's) up to 22px,
+// at most 78px wide -- about the same weight either way.
 let makerToken = 0;
+function makerBox(ratio) {
+  const h = ratio <= 1 ? 22 : ratio >= 3 ? 13 : 22 - (ratio - 1) * 4.5;
+  return h * ratio > 78 ? { w: 78, h: 78 / ratio } : { w: h * ratio, h };
+}
 async function loadMaker() {
   const d = dev2(),
     el = $('#makerLogo'),
@@ -325,29 +331,60 @@ async function loadMaker() {
     const m = await api(`/api/devices/${encodeURIComponent(d)}/maker`);
     if (!m.supported || !m.logo || token !== makerToken) return;
     const url = `/api/devices/${encodeURIComponent(d)}/maker/logo`;
+    const r = await fetch(url); // first on its own, for the reason when it fails (kept by the browser for the image)
+    if (!r.ok) throw Error((await r.json().catch(() => ({}))).detail || `HTTP ${r.status}`);
     const img = new Image();
     img.src = url;
-    await img.decode();
+    await img.decode().catch(() => {
+      throw Error('the image could not be read');
+    });
     if (token !== makerToken) return;
     const w = img.naturalWidth,
       h = img.naturalHeight;
     const clear = !w || !h || clearEdges(img, w, h);
-    const ratio = w && h ? Math.min(Math.max(w / h, 1), 6) : 3; // 13px high, at most 78px wide
+    const box = makerBox(w && h ? w / h : 3);
     el.classList.toggle('mask', clear);
-    el.style.setProperty('--logo', `url('${cssUrl(url)}')`);
-    el.style.width = Math.round(13 * ratio) + 'px';
+    el.style.setProperty('--logo', `url('${cssUrl(clear && w && h ? boldMask(img, box) : url)}')`);
+    el.style.width = Math.round(box.w) + 'px';
+    el.style.height = Math.round(box.h) + 'px';
     el.title = m.name || '';
     el.setAttribute('aria-label', m.name || 'Maker');
     el.classList.remove('hidden');
   } catch (e) {
-    if (token === makerToken) el.classList.add('hidden');
+    if (token !== makerToken) return;
+    el.classList.add('hidden');
+    log(`The maker's logo is not shown: ${e.message}`, 'warn');
   }
 }
+// A logo's mask at the size it is shown, with its lines made stronger: a logo drawn with hairlines for a menu
+// (Linn's: 50x70 px, 1px lines) fades to a faint grey when made smaller, next to icons drawn with 1.4px strokes.
+function boldMask(img, box) {
+  const dpr = window.devicePixelRatio || 1,
+    c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(box.w * dpr));
+  c.height = Math.max(1, Math.round(box.h * dpr));
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, c.width, c.height);
+  const px = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 3; i < px.data.length; i += 4) px.data[i] = Math.min(255, px.data[i] * 2.2);
+  g.putImageData(px, 0, 0);
+  return c.toDataURL();
+}
 // The maker as the device names it, for the Device info log and the report.
+// With a logo: whether it could be fetched, and if not, why (the logo's server, its answer).
 async function makerLine(d) {
   try {
     const m = await api(`/api/devices/${encodeURIComponent(d)}/maker`);
-    return m.supported ? `Maker: ${m.name || '?'} -- logo: ${m.image || 'none'}` : '';
+    if (!m.supported) return '';
+    let line = `Maker: ${m.name || '?'} -- logo: ${m.image || 'none'}`;
+    if (m.logo) {
+      const r = await fetch(`/api/devices/${encodeURIComponent(d)}/maker/logo`);
+      line += r.ok
+        ? ` (${r.headers.get('Content-Type') || '?'}, ${Math.round((await r.arrayBuffer()).byteLength / 102.4) / 10} KB)`
+        : ` (not shown: ${(await r.json().catch(() => ({}))).detail || 'HTTP ' + r.status})`;
+    }
+    return line;
   } catch (e) {
     return '';
   }

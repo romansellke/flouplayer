@@ -243,6 +243,26 @@ def test_no_logo_when_the_device_names_none_or_it_is_no_image(logo_fetch):
         app_state.devices.clear()
 
 
+def test_an_old_http_logo_address_is_tried_over_https(logo_fetch):
+    # Linn devices name http://small.linncdn.com/...; where http no longer answers, https may.
+    answers, fetched = logo_fetch
+    oh, av, _ = linn_player(maker_image="http://cdn.example/logo.png")
+    devices_api._publish_devices({oh.udn: oh, av.udn: av})
+    try:
+        answers["https://cdn.example/logo.png"] = (b"\x89PNG", "image/png")
+        r = get(f"/api/devices/{oh.udn}/maker/logo")
+        assert r.status_code == 200 and r.content == b"\x89PNG"
+        assert fetched == ["http://cdn.example/logo.png", "https://cdn.example/logo.png"]
+        del answers["https://cdn.example/logo.png"]
+        from app import openhome
+
+        openhome._logos.clear()
+        r = get(f"/api/devices/{oh.udn}/maker/logo")  # neither answers: the reason for the address the device names
+        assert r.status_code == 502 and "HTTP 404 (http://cdn.example/logo.png)" in r.json()["detail"]
+    finally:
+        app_state.devices.clear()
+
+
 def test_a_device_without_openhome_has_no_maker(logo_fetch):
     srv = media_server()
     devices_api._publish_devices({srv.udn: srv})
