@@ -78,6 +78,12 @@ def linn_player(host="192.168.1.21", **overrides):
             ][Index],
             "SetSourceIndex": lambda Value: state.update(source=Value) or {},
             "Attributes": lambda: {"Value": state["attributes"]},
+            "Manufacturer": lambda: {
+                "Name": "Linn Products Ltd",
+                "Info": "Linn high-fidelity",
+                "Url": "http://www.linn.co.uk",
+                "ImageUri": state.get("maker_image", "/images/linn.png"),
+            },
         },
     )
     volume = oh(

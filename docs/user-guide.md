@@ -26,7 +26,11 @@
   devices**. Esc or a click elsewhere closes it. While no device is chosen
   (the first start) the chip is highlighted and the menu opens by itself.
   Next to the chip: what is loaded -- in Library mode the number of tracks and
-  when the library was scanned. At its right end are the less used functions:
+  when the library was scanned. At the right, before the icons, the **maker's
+  logo** while its device is the output device -- a Linn device names its maker
+  with a logo, which Flou Player fetches once and draws in the colour of the
+  status line where its background is clear. Where the device names no logo,
+  nothing shows. At its right end are the less used functions:
   **Library health**, **Keyboard shortcuts**, **Diagnostics**, **About** and the
   **theme** picker.
 - **Main area:** the library (column browser plus album list) or the queue,
@@ -504,7 +508,8 @@ offers them (not for the local speakers or plain UPnP renderers).
   when the app steps through its own track list.
 - **Firmware:** *Device info* in the Diagnostics dialog, and the copied
   report, show the installed firmware version and whether an update is
-  available. Flou Player never installs updates.
+  available. Flou Player never installs updates. Below it the device's maker
+  and the address of its logo (see *Status line*).
 
 > Like the queue, these are written against the OpenHome service definitions
 > (Product, Pins, Info, Transport, Update, Volume) and have **not been verified against real

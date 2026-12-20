@@ -166,6 +166,92 @@ def test_firmware_reports_an_available_update(player):
     assert r["version"] == "4.99.491" and r["update"]["version"] == "4.100.502"
 
 
+class _LogoAnswer:
+    """What requests.get answers for the maker's logo (used as a context manager, read from .raw)."""
+
+    def __init__(self, body, kind, status=200):
+        self.body, self.headers, self.status_code = body, {"Content-Type": kind}, status
+        self.raw = self
+
+    def read(self, n, decode_content=False):
+        return self.body[:n]
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise RuntimeError(f"HTTP {self.status_code}")
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+@pytest.fixture
+def logo_fetch(monkeypatch):
+    """Fresh maker caches, and the logo's address answered without a network: {url: (body, kind)}."""
+    from app import openhome
+
+    monkeypatch.setattr(openhome, "_makers", {})
+    monkeypatch.setattr(openhome, "_logos", {})
+    answers, fetched = {}, []
+
+    def fake_get(url, **kw):
+        fetched.append(url)
+        if url not in answers:
+            return _LogoAnswer(b"", "text/html", 404)
+        return _LogoAnswer(*answers[url])
+
+    monkeypatch.setattr(openhome.requests, "get", fake_get)
+    return answers, fetched
+
+
+def test_the_maker_and_its_logo_come_from_the_device(player, logo_fetch):
+    oh, _ = player
+    answers, fetched = logo_fetch
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 10"><rect width="40" height="10"/></svg>'
+    answers["http://192.168.1.21:55178/images/linn.png"] = (svg, "image/svg+xml")  # relative to the device
+    r = get(f"/api/devices/{oh.udn}/maker").json()
+    assert r == {
+        "supported": True,
+        "name": "Linn Products Ltd",
+        "url": "http://www.linn.co.uk",
+        "image": "http://192.168.1.21:55178/images/linn.png",
+        "logo": True,
+    }
+    logo = get(f"/api/devices/{oh.udn}/maker/logo")
+    assert logo.status_code == 200 and logo.content == svg
+    assert logo.headers["content-type"].startswith("image/svg+xml")
+    assert "sandbox" in logo.headers["content-security-policy"]  # an SVG's scripts never run
+    get(f"/api/devices/{oh.udn}/maker/logo")
+    assert fetched == ["http://192.168.1.21:55178/images/linn.png"]  # fetched once, then kept
+    assert oh.service("Product").calls.count(("Manufacturer", {})) == 1
+
+
+def test_no_logo_when_the_device_names_none_or_it_is_no_image(logo_fetch):
+    answers, _ = logo_fetch
+    oh, av, _ = linn_player(maker_image="")
+    devices_api._publish_devices({oh.udn: oh, av.udn: av})
+    try:
+        assert get(f"/api/devices/{oh.udn}/maker").json()["logo"] is False
+        assert get(f"/api/devices/{oh.udn}/maker/logo").status_code == 404
+        oh2, av2, _ = linn_player(host="192.168.1.22", maker_image="http://maker.example/logo")
+        devices_api._publish_devices({oh2.udn: oh2, av2.udn: av2})
+        answers["http://maker.example/logo"] = (b"<html>moved</html>", "text/html")
+        assert get(f"/api/devices/{oh2.udn}/maker/logo").status_code == 502
+    finally:
+        app_state.devices.clear()
+
+
+def test_a_device_without_openhome_has_no_maker(logo_fetch):
+    srv = media_server()
+    devices_api._publish_devices({srv.udn: srv})
+    try:
+        assert get(f"/api/devices/{srv.udn}/maker").json() == {"supported": False}
+    finally:
+        app_state.devices.clear()
+
+
 def test_standby_state_and_toggle(player):
     oh, state = player
     assert get(f"/api/devices/{oh.udn}/standby").json() == {"supported": True, "standby": False}

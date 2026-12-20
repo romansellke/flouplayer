@@ -1203,6 +1203,22 @@ button.btn:active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The output device's maker (a Linn logo), at the left of the icons: 13px high, in the colour of the status bar's
+   text where the logo has a clear background (a mask), as it is otherwise (openhome.js). */
+.makerlogo {
+  flex: 0 0 auto;
+  height: 13px;
+  background: var(--logo) center / contain no-repeat;
+  opacity: 0.85;
+}
+.makerlogo.mask {
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.makerlogo.hidden {
+  display: none;
+}
 /* The rarely used functions (Library health, shortcuts, Diagnostics, About, themes) live at the right end of the status bar */
 .footicons {
   display: flex;

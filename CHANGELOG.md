@@ -6,6 +6,12 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **The maker's logo in the status line**: while a Linn device is the output device, its logo shows at the right
+  of the status line, before the icons. It is the logo the device itself names (OpenHome *Product* service), fetched
+  once; on a clear background it takes the colour of the status line, like the icons beside it. Where a device
+  names no logo, nothing shows. *Device info* in the Diagnostics dialog lists the maker and the logo's address.
+
 ### Changed
 - **Inter everywhere**: the whole window uses the bundled Inter, a grotesque drawn for screens, instead of the
   monospace type -- as the Rams themes did already. It is narrower, so the head of the library fits in one line at

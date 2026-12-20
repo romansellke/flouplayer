@@ -512,6 +512,59 @@ def test_standby_source_pins_and_mute_send_the_right_requests(page, api):
     assert api.actions() == ["standby:0", "set_source:0", "invoke_pin:3", "mute:1"]
 
 
+MAKER = {"supported": True, "name": "Linn Products Ltd", "url": "http://www.linn.co.uk", "image": "x", "logo": True}
+
+
+def serve_logo(page, svg):
+    page.route("**/maker/logo", lambda r: r.fulfill(body=svg, content_type="image/svg+xml"))
+
+
+def test_the_makers_logo_shows_at_the_bottom_for_its_device(page, api):
+    # A logo on a clear background takes the theme's colour (a mask), like the icons beside it.
+    device_routes(api, **{"/maker": MAKER})
+    serve_logo(
+        page,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="30"><rect x="10" y="6" width="100" height="18"/></svg>',
+    )
+    open_app(page)
+    assert page.is_hidden("#makerLogo")
+    select_renderer(page)
+    page.wait_for_selector("#makerLogo:not(.hidden)")
+    logo = page.evaluate("""() => { const e = document.querySelector('#makerLogo'), r = e.getBoundingClientRect();
+        return { w: r.width, h: r.height, mask: e.classList.contains('mask'), title: e.title,
+                 next: e.nextElementSibling.className, bar: e.parentElement.className,
+                 bg: getComputedStyle(e).backgroundColor, text: getComputedStyle(e.parentElement).color } }""")
+    assert (logo["w"], logo["h"], logo["title"]) == (52, 13, "Linn Products Ltd")  # 13px high, its shape kept
+    assert logo["mask"] and logo["bg"] == logo["text"]  # in the status bar's colour
+    assert logo["bar"] == "statusbar" and logo["next"] == "footicons"  # at the left of the icons
+    page.evaluate("""() => { const s = document.querySelector('#renderer'); s.value = '__local__';
+                             s.dispatchEvent(new Event('change')) }""")
+    page.wait_for_selector("#makerLogo.hidden", state="attached")  # this computer: no maker
+
+
+def test_a_logo_on_a_solid_background_is_shown_as_it_is(page, api):
+    device_routes(api, **{"/maker": MAKER})
+    serve_logo(
+        page,
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#fff"/></svg>',
+    )
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#makerLogo:not(.hidden)")
+    assert not page.evaluate("document.querySelector('#makerLogo').classList.contains('mask')")
+    assert page.evaluate("document.querySelector('#makerLogo').getBoundingClientRect().width") == 13
+
+
+def test_no_logo_where_the_device_names_none(page, api):
+    device_routes(api, **{"/maker": dict(MAKER, image="", logo=False)})
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_selector("#pinsBox:not(.hidden)")
+    page.wait_for_timeout(200)
+    assert page.is_hidden("#makerLogo")
+    assert not any("maker/logo" in r for r in api.requests)
+
+
 def test_buttons_the_source_cant_do_are_greyed_out(page, api):
     device_routes(api)
     open_app(page)
