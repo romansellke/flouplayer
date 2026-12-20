@@ -7,13 +7,14 @@ All notable changes to Flou Player are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- **The maker's logo in the status line**: while a Linn device is the output device, its logo shows at the right
-  of the status line, before the icons. It is the logo the device itself names (OpenHome *Product* service), fetched
-  once; on a clear background it takes the colour of the status line, like the icons beside it. An upright logo
-  like Linn's (the emblem over the word) is shown 22 px high, a wide one 13 px, and a logo drawn with hairlines gets
-  stronger lines, so it doesn't fade to a faint speck. An old http:// address that no longer answers is tried over
-  https://. Where a device names no logo, nothing shows. *Device info* in the Diagnostics dialog lists the maker,
-  the logo's address and whether it could be fetched; the log says why it is not shown.
+- **The maker's logo in the device chip**: while a Linn device is the output device, its logo stands in the device
+  chip at the bottom left, in place of the output device icon, before the device's name. It is the logo the device
+  itself names (OpenHome *Product* service), fetched once; on a clear background it takes the chip's colour, like
+  the icons beside it. An upright logo like Linn's (the emblem over the word) is shown 20 px high without making the
+  chip taller, a wide one 13 px, and a logo drawn with hairlines gets stronger lines, so it doesn't fade to a faint
+  speck. An old http:// address that no longer answers is tried over https://. Where a device names no logo, the
+  icon stays. *Device info* in the Diagnostics dialog lists the maker, the logo's address and whether it could be
+  fetched; the log says why it is not shown.
 
 ### Changed
 - **Inter everywhere**: the whole window uses the bundled Inter, a grotesque drawn for screens, instead of the

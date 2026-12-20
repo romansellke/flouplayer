@@ -150,6 +150,11 @@ const CHIP_LOCAL = CHIP_SVG(
 );
 const CHIP_CHEVRON =
   '<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 6.500l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The output device's maker logo (openhome.js), in place of the output device icon: { url, w, h, mask, name }.
+let chipLogo = null;
+const chipLogoHtml = (l) =>
+  `<span class="makerlogo${l.mask ? ' mask' : ''}" role="img" aria-label="${esc(l.name || 'Maker')}" title="${esc(l.name)}"` +
+  ` style="${esc(`--logo:url('${cssUrl(l.url)}');width:${l.w}px;height:${l.h}px`)}"></span>`;
 function drawDevChip() {
   const label = (sel) => (sel.value ? sel.selectedOptions[0]?.textContent.trim() || sel.value : '');
   const srv = label($('#server')),
@@ -168,7 +173,7 @@ function drawDevChip() {
         : '';
   chip.innerHTML =
     `${CHIP_SERVER}<span class="devname">${esc(srv || 'No media server')}</span><span class="sep">›</span>` +
-    `${$('#renderer').value === LOCAL_RENDERER_ID ? CHIP_LOCAL : CHIP_RENDERER}<span class="devname">${esc(ren || 'No output device')}</span>${dot}${CHIP_CHEVRON}`;
+    `${$('#renderer').value === LOCAL_RENDERER_ID ? CHIP_LOCAL : chipLogo ? chipLogoHtml(chipLogo) : CHIP_RENDERER}<span class="devname">${esc(ren || 'No output device')}</span>${dot}${CHIP_CHEVRON}`;
 }
 // auto: opened by the app (nothing chosen yet), so it may close itself again once the remembered devices are back
 let deviceMenuAuto = false;
