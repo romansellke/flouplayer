@@ -2222,9 +2222,6 @@ button.crumb:hover {
 
 /* ---------- Tabs + Queue view ---------- */
 /* Queue: a view icon next to Live and Library, with the number of tracks */
-#tabQueue {
-  position: relative;
-}
 #tabQueue:disabled {
   opacity: 0.35;
   cursor: default;
@@ -2233,14 +2230,31 @@ button.crumb:hover {
   background: none;
   color: var(--muted);
 }
-#tabQueue .badge {
-  position: absolute;
-  top: -3px;
-  right: -5px;
-  min-width: 14px;
-  line-height: 14px;
-  padding: 0 4px;
-  font-size: 9px;
+/* The queue: what the output device plays next, not a way to look at the music -- at the left of the views, apart
+   from them by a hairline. Its number of tracks stands beside the icon, in the button, so it never reaches into
+   the next one. */
+#tabQueue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-width: 34px;
+  padding: 0 9px;
+}
+#tabQueue .qcount {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#tabQueue .qcount.hidden {
+  display: none;
+}
+.modes .modesep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 20px;
+  margin: 0 8px;
+  background: var(--line-strong);
 }
 main[data-tab='queue'] > .facets,
 main[data-tab='queue'] > .albums:not(#queueView) {

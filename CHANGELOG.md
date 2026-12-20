@@ -18,6 +18,10 @@ All notable changes to Flou Player are documented here. The format follows
   picker (the server symbol where it has none, or it doesn't load).
 
 ### Changed
+- **The queue apart from the views**: the Queue button stands at the left of the view icons (Live, Library, TIDAL,
+  Radio), apart from them by a thin line -- it is what the output device plays next, not a way to look at the
+  music. Its number of tracks stands beside the icon, in the button, instead of in a badge over its corner that
+  reached into the next icon.
 - **Inter everywhere**: the whole window uses the bundled Inter, a grotesque drawn for screens, instead of the
   monospace type -- as the Rams themes did already. It is narrower, so the head of the library fits in one line at
   1440 px and long titles are cut off later; track numbers and times still line up. The Matrix theme keeps the
@@ -41,6 +45,9 @@ All notable changes to Flou Player are documented here. The format follows
   the cover (72 px) and the title get a row of their own.
 
 ### Fixed
+- **A device's model is not repeated after its name**: the device chip and the device pickers show "Name · Model",
+  and a Linn device, which calls itself "Linn Majik DSM", model "Majik DSM", showed as "Linn Majik DSM · Majik DSM".
+  Where the name already holds the model, only the name is shown, as the Linn app does.
 - **The header no longer jumps when the track changes**: while the device switches tracks it can report no stream
   details for a moment; the quality line under the title then went and came back, and the header with everything under
   it shrank by a few pixels and grew again. The line now keeps its room while it is empty, and so do the title and
