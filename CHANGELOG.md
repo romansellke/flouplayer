@@ -21,6 +21,12 @@ All notable changes to Flou Player are documented here. The format follows
   the pointer is on it. The dot-matrix digits and the bar in blocks are still there: *Keyboard shortcuts → Position
   bar → Times as dot-matrix digits*.
 
+### Fixed
+- **The header no longer jumps when the track changes**: while the device switches tracks it can report no stream
+  details for a moment; the quality line under the title then went and came back, and the header with everything under
+  it shrank by a few pixels and grew again. The line now keeps its room while it is empty, and so do the title and
+  the artist line (a radio station without artist and album) and the cover's place (a track without a cover).
+
 ## [0.25.0] - 2026-12-16
 
 ### Added

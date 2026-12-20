@@ -573,6 +573,7 @@ input[type='range']:hover::-webkit-slider-thumb {
 .lcd {
   flex: 1 1 220px;
   min-width: 180px;
+  min-height: 58px; /* the cover's height (54px + padding), also for a track without one: the header keeps its height */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -597,6 +598,7 @@ input[type='range']:hover::-webkit-slider-thumb {
 .lcd b,
 .lcd span {
   display: block;
+  min-height: 1.5em; /* one line also while empty (a track without artist and album): the header keeps its height */
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2318,7 +2320,11 @@ button.busy {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* Empty for a moment (a track change): invisible, but it keeps its room (see showQuality in openhome.js) */
 .lcd .npquality.hidden {
+  visibility: hidden;
+}
+.lcd .npquality.none {
   display: none;
 }
 .devtools {
