@@ -2213,12 +2213,27 @@ def test_the_clock_ticks_evenly_although_the_device_reports_whole_seconds(page, 
     assert all(int(left.split(":")[1]) + int(right.split(":")[1]) in (0, 60) for _, left, right in changes[1:])
 
 
+def test_the_cover_and_the_title_reach_down_beside_the_time(page, api):
+    # The header is a grid: the cover and the title take the middle over both rows, beside the transport keys and
+    # beside the time under them. In a narrow window they get a row of their own, with a smaller cover.
+    open_app(page)
+    page.evaluate("pollers.forEach(p => p.stop()); setProgress(98, 400, false, true)")
+    page.evaluate("setNowCover('data:image/gif;base64,R0lGODlhAQABAAAAACw=')")
+    box = "s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom, r.width] }"
+    cover, transport, time = (page.evaluate(box, s) for s in ("#npCover", ".transport", ".progress .timepair"))
+    assert cover[2] == 96
+    assert cover[0] < transport[1] and cover[1] > time[0]  # beside the transport keys and beside the time
+    page.set_viewport_size({"width": 1000, "height": 700})
+    cover, transport, time = (page.evaluate(box, s) for s in ("#npCover", ".transport", ".progress .timepair"))
+    assert cover[2] == 72 and transport[1] <= cover[0] and cover[1] <= time[0]  # a row of its own
+
+
 def test_the_times_are_plain_figures_and_can_be_dot_matrix_digits(page, api):
     # By default: the elapsed time, the length beside it and the remaining time as text; the option draws them as
     # dot-matrix digits (no length then) and is remembered. The header keeps its height while nothing plays.
     open_app(page)
     page.evaluate("pollers.forEach(p => p.stop())")
-    height = "() => document.querySelector('.progress').getBoundingClientRect().height"
+    height = "() => document.querySelector('header').getBoundingClientRect().height"
     idle = page.evaluate(height)
     page.evaluate("setProgress(123, 330, false, true)")
     assert page.evaluate(height) == idle

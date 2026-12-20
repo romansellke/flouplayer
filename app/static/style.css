@@ -456,10 +456,17 @@ select {
 }
 
 /* ---------- Header: transport + display ---------- */
+/* The header is a grid: at the left the transport keys and the volume over the time, at the right the views over
+   the remaining time, the cover and the title in the middle over both rows (in the room between the two times),
+   and the position line under all of it. The window buttons (no title bar) get a column of their own. */
 header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'transport lcd modes win'
+    'time lcd rem rem'
+    'bar bar bar bar';
+  row-gap: 6px;
   align-items: center;
   padding: 10px 16px;
   background: var(--panel);
@@ -467,10 +474,10 @@ header {
   border-radius: var(--radius);
 }
 .transport {
+  grid-area: transport;
   display: flex;
   gap: 4px;
   align-items: center;
-  flex: 0 0 auto;
 }
 .transport button {
   display: grid;
@@ -599,13 +606,15 @@ input[type='range']:hover::-webkit-slider-thumb {
 }
 
 .lcd {
-  flex: 1 1 220px;
-  min-width: 180px;
-  min-height: 58px; /* the cover's height (54px + padding), also for a track without one: the header keeps its height */
+  grid-area: lcd;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 100px; /* the cover's height (96px + padding), also for a track without one: the header keeps its height */
+  margin: 0 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
   padding: 2px 8px;
 }
 .lcdtext {
@@ -613,9 +622,9 @@ input[type='range']:hover::-webkit-slider-thumb {
   text-align: center;
 }
 .lcdcover {
-  flex: 0 0 54px;
-  width: 54px;
-  height: 54px;
+  flex: 0 0 96px;
+  width: 96px;
+  height: 96px;
   border-radius: var(--radius);
   background: var(--card) center/cover no-repeat;
   cursor: zoom-in;
@@ -632,33 +641,50 @@ input[type='range']:hover::-webkit-slider-thumb {
   white-space: nowrap;
 }
 .lcd b {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 .lcd #playingSub {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
-/* Position bar: its own full-width row under the header controls. By default the elapsed time is large, in a light
-   weight, with the track's length beside it and the remaining time small at the right, over a thin line that
-   shows a handle while the pointer is on it. The option "Times as dot-matrix digits" (data-clock=pixel) brings
-   back the pixel LCD look further down. Unlike the volume slider either way. */
+/* A narrow window: the middle between the transport keys and the views would leave the title too little room
+   beside the cover, so the cover and the title get a row of their own, with a smaller cover. */
+@media (max-width: 1060px) {
+  header {
+    grid-template-areas:
+      'transport . modes win'
+      'lcd lcd lcd lcd'
+      'time . rem rem'
+      'bar bar bar bar';
+  }
+  .lcd {
+    min-height: 76px;
+    margin: 0;
+  }
+  .lcdcover {
+    flex-basis: 72px;
+    width: 72px;
+    height: 72px;
+  }
+}
+/* Position bar: by default its parts take their places in the header's grid (see header): the elapsed time large,
+   in a light weight, with the track's length beside it, under the transport keys; the remaining time small at the
+   right; under all of it a thin line that shows a handle while the pointer is on it. The option "Times as
+   dot-matrix digits" (data-clock=pixel) brings back the pixel LCD look further down. */
 .progress {
-  flex: 0 0 100%;
-  order: 10;
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  grid-template-rows: 30px auto; /* fixed: the header doesn't move while nothing plays or the length is unknown */
-  grid-template-areas:
-    'pos len . rem'
-    'bar bar bar bar';
-  align-items: baseline;
-  row-gap: 4px;
-  margin-top: -4px;
+  display: contents;
   font-family: 'Inter Variable', Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.progress .timepair {
+  grid-area: time;
+  align-self: end;
+  display: flex;
+  align-items: baseline;
+  height: 30px; /* fixed: the header doesn't move while nothing plays */
 }
 .progress #elapsedL,
 .progress #durTotal {
@@ -668,16 +694,17 @@ input[type='range']:hover::-webkit-slider-thumb {
   letter-spacing: -0.02em;
 }
 .progress #elapsedL {
-  grid-area: pos;
   color: var(--text);
 }
 .progress #durTotal {
-  grid-area: len;
   padding-left: 0.25em;
   color: var(--muted);
 }
 .progress #elapsedR {
   grid-area: rem;
+  justify-self: end;
+  align-self: end;
+  margin-bottom: 3px; /* on the baseline of the large time at the left */
   font-size: 12px;
   color: var(--muted);
 }
@@ -687,7 +714,7 @@ input[type='range']:hover::-webkit-slider-thumb {
   grid-area: bar;
   width: 100%;
   height: 12px;
-  margin: 0;
+  margin: 2px 0 0;
   border-radius: 0;
   cursor: pointer;
   background:
@@ -729,12 +756,21 @@ input[type='range']:hover::-webkit-slider-thumb {
    right edges; the times as 5x7 dot-matrix digits (see setClockText), unlit dots faintly visible like an LCD; a
    thick bar in blocks and a square handle. */
 :root[data-clock='pixel'] .progress {
+  grid-area: bar;
+  display: grid;
   grid-template-columns: minmax(78px, auto) 1fr minmax(94px, auto);
-  grid-template-rows: auto;
   grid-template-areas: 'pos bar rem';
   column-gap: 14px;
   align-items: center;
-  margin-top: -2px;
+}
+:root[data-clock='pixel'] .progress .timepair {
+  grid-area: pos;
+  align-self: center;
+  height: auto;
+}
+:root[data-clock='pixel'] .progress #elapsedR {
+  align-self: center;
+  margin: 0;
 }
 :root[data-clock='pixel'] .progress #durTotal {
   display: none;
@@ -763,6 +799,7 @@ input[type='range']:hover::-webkit-slider-thumb {
 }
 /* Bar in blocks: square-cornered, cut into 6px cells by gaps in the panel colour; square handle */
 :root[data-clock='pixel'] .progress input[type='range'] {
+  margin: 0;
   background:
     repeating-linear-gradient(to right, transparent 0, transparent 4px, var(--panel) 4px, var(--panel) 6px),
     linear-gradient(to right, var(--accent) var(--pct), transparent var(--pct)), var(--track);
@@ -1186,18 +1223,18 @@ button.btn:active {
 }
 /* The four ways to look at music: Live, Library, TIDAL, Radio */
 .modes {
+  grid-area: modes;
   display: flex;
   align-items: center;
   gap: 4px;
-  flex: 0 0 auto;
 }
 /* Window buttons, shown only when the window has no title bar (window.js). */
 .winctl {
+  grid-area: win;
   display: flex;
   align-items: center;
   gap: 2px;
-  flex: 0 0 auto;
-  margin-left: -10px;
+  margin-left: 10px;
 }
 .winctl.hidden,
 #windowOpts.hidden {
@@ -2344,7 +2381,7 @@ button.busy {
 }
 .lcd .npquality {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }

@@ -24,6 +24,10 @@ All notable changes to Flou Player are documented here. The format follows
   transport key): the mute button, a thin slider filled up to the level whose knob shows while the pointer is on it,
   and at its right the level as a large light figure, like the time, with the dB small under it (with a real minus
   sign, also in Concert mode).
+- **A larger cover in the header**: the cover and the title reach down beside the time, into the room between the
+  elapsed and the remaining time, instead of sitting in the top row only. The cover is 96 px instead of 54 px and
+  the title larger, and the header is still a little lower than before. In a window narrower than about 1060 px
+  the cover (72 px) and the title get a row of their own.
 
 ### Fixed
 - **The header no longer jumps when the track changes**: while the device switches tracks it can report no stream

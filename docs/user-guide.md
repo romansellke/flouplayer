@@ -2,14 +2,13 @@
 
 ## The window
 
-- **Header:** transport buttons (previous, play, pause, stop, next), apart from them the volume: the mute
-  button, a thin slider filled up to the level, and the level as a large figure with the dB under it; the
-  LCD-style display of the current track
-  (small cover, title, artist and album, and the stream quality -- click the
-  cover to see it full size), and the view icons at the right: **Live**
-  (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**. Under it, the **position bar**:
-  the elapsed time large at the left with the track's length beside it, the
-  remaining time small at the right, and under them a thin seek line that shows
+- **Header:** at the left the transport buttons (previous, play, pause, stop, next), apart from them the
+  volume: the mute button, a thin slider filled up to the level, and the level as a large figure with the dB
+  under it; under them the elapsed time, large, with the track's length beside it. At the right the view icons:
+  **Live** (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**,
+  and under them the remaining time. In the middle, over both rows, the display of the current track: the cover
+  (click it to see it full size), the title, artist and album, and the stream quality. In a narrow window the
+  cover and the title get a row of their own. Under all of it the **position bar**: a thin seek line that shows
   its handle while the pointer is on it. **Keyboard shortcuts** → **Position
   bar** → **Times as dot-matrix digits** shows the times as dot-matrix digits,
   like a pixel LCD, with a seek bar in blocks between them instead
