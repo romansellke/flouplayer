@@ -6,6 +6,8 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-20
+
 ### Added
 - **The maker's logo in the device chip**: while a Linn device is the output device, its logo stands in the device
   chip at the bottom left, in place of the output device icon, before the device's name. It is the logo the device
@@ -689,7 +691,8 @@ the OpenHome queue tab; a position/seek bar and a live dB volume readout; a
 Diagnostics log and About dialog; 17 colour themes; installable Linux app
 packaging; and the GPL-3.0-or-later license.
 
-[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.25.0...HEAD
+[Unreleased]: https://github.com/romansellke/flouplayer/compare/v0.26.0...HEAD
+[0.26.0]: https://github.com/romansellke/flouplayer/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/romansellke/flouplayer/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/romansellke/flouplayer/compare/v0.23.1...v0.24.0
 [0.23.1]: https://github.com/romansellke/flouplayer/compare/v0.23.0...v0.23.1
