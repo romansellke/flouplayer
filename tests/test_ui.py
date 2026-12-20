@@ -820,19 +820,19 @@ def test_the_volume_shows_the_device_step_and_the_db(page, api):
     open_app(page)
     select_renderer(page)
     page.wait_for_function("document.querySelector('#volumeLabel').textContent.includes('33')")
-    assert page.inner_text("#volumeLabel .volstep") == "33"  # the step as the Linn shows it (bold, larger) ...
-    assert page.inner_text("#volumeLabel .voldb") == "-48.1 dB"  # ... then the dB
-    assert page.evaluate("getComputedStyle(document.querySelector('#volumeLabel .volstep')).fontWeight") in (
-        "700",
-        "bold",
-    )
+    assert page.inner_text("#volumeLabel .volstep") == "33"  # the step as the Linn shows it (large, light) ...
+    assert page.inner_text("#volumeLabel .voldb") == "\u221248.1 dB"  # ... then the dB, with a real minus sign
+    assert page.evaluate("getComputedStyle(document.querySelector('#volumeLabel .volstep')).fontWeight") == "200"
+    fill = "document.querySelector('#volume').style.getPropertyValue('--vol')"
+    assert page.evaluate(fill) == "33%"  # the slider is filled up to the level
     page.evaluate(
         "() => { const v = document.querySelector('#volume'); v.value = 34; v.dispatchEvent(new Event('input')) }"
     )
     assert (page.inner_text("#volumeLabel .volstep"), page.inner_text("#volumeLabel .voldb")) == (
         "34",
-        "-47.4 dB",
+        "\u221247.4 dB",
     )  # live while dragging
+    assert page.evaluate(fill) == "34%"
 
 
 def test_a_device_without_db_values_shows_a_percentage(page, api):
@@ -1637,7 +1637,7 @@ def test_concert_mode_shows_the_playing_track_and_closes_with_escape(page, api):
     assert page.inner_text("#concertAlbum") == "Kind of Blue · 1959"
     assert page.text_content("#concertGrade") == "Hi-Res"
     assert page.inner_text("#concertFormat") == "96 kHz · 24 bit"  # compact by default
-    assert page.inner_text("#concertVolStep") == "42" and page.inner_text("#concertVolDb") == "-19.5 dB"
+    assert page.inner_text("#concertVolStep") == "42" and page.inner_text("#concertVolDb") == "\u221219.5 dB"
     page.click("#concertDetails")
     page.wait_for_timeout(100)
     assert page.inner_text("#concertFormat") == "FLAC · 96 kHz · 24 bit · 2304 kbps"

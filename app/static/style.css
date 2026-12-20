@@ -518,17 +518,41 @@ header {
   opacity: 0.35;
   pointer-events: none;
 }
-.transport input[type='range'] {
-  margin-left: 14px;
-  width: 180px;
+/* Volume: its own group, well apart from the transport keys -- the speaker (mute), a thin slider filled up to the
+   level (its knob shows while the pointer is on it), then the level large and light like the time under it, with
+   the dB small under the figure. The figure is at the right, so the slider doesn't move when it gets wider. */
+.volgroup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: 34px;
+}
+.volgroup input[type='range'] {
+  --vol: 0%;
+  width: 150px;
+  height: 2px;
+  margin: 0;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 50% / var(--vol) 100% no-repeat,
+    var(--track);
+}
+.volgroup input[type='range']::-webkit-slider-thumb {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.volgroup:hover input[type='range']::-webkit-slider-thumb,
+.volgroup input[type='range']:focus-visible::-webkit-slider-thumb,
+.volgroup input[type='range']:active::-webkit-slider-thumb {
+  opacity: 1;
 }
 #volumeLabel {
   display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 92px;
-  margin-left: 4px;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 58px; /* room for "100": the group keeps its width */
+  font-family: 'Inter Variable', Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 11px;
+  line-height: 1;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -541,10 +565,14 @@ header {
   font-style: italic;
 }
 #volumeLabel .volstep {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 200;
   color: var(--text);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+}
+#volumeLabel .voldb {
+  margin-top: 3px;
+  font-size: 10.5px;
 }
 
 input[type='range'] {

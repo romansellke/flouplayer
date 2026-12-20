@@ -20,6 +20,10 @@ All notable changes to Flou Player are documented here. The format follows
   ("2:03 / 5:30"), the remaining time small at the right, and under them a thin line that shows its handle while
   the pointer is on it. The dot-matrix digits and the bar in blocks are still there: *Keyboard shortcuts → Position
   bar → Times as dot-matrix digits*.
+- **Volume**: apart from the transport keys now (it stood right behind *Next*, and the speaker looked like one more
+  transport key): the mute button, a thin slider filled up to the level whose knob shows while the pointer is on it,
+  and at its right the level as a large light figure, like the time, with the dB small under it (with a real minus
+  sign, also in Concert mode).
 
 ### Fixed
 - **The header no longer jumps when the track changes**: while the device switches tracks it can report no stream

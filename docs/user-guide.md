@@ -2,8 +2,9 @@
 
 ## The window
 
-- **Header:** transport buttons (previous, play, pause, stop, next), volume
-  slider with the volume readout (step and dB) and mute button, the LCD-style display of the current track
+- **Header:** transport buttons (previous, play, pause, stop, next), apart from them the volume: the mute
+  button, a thin slider filled up to the level, and the level as a large figure with the dB under it; the
+  LCD-style display of the current track
   (small cover, title, artist and album, and the stream quality -- click the
   cover to see it full size), and the view icons at the right: **Live**
   (folder tree), **Library** (folder), **Queue** (with the number of tracks), **TIDAL** and **Radio**. Under it, the **position bar**:
@@ -225,10 +226,11 @@ iTunes-style column browser and instant searching across everything.
 
 ### Volume
 
-The slider prefers the OpenHome Volume service (typical for Linn devices). Its
-label shows the device's volume **step, as the Linn shows it** (bold and
-larger), followed by the **dB** it works out to in smaller type, for example
-**33** -48.1 dB. The dB value is calculated from the
+The slider prefers the OpenHome Volume service (typical for Linn devices). It is
+filled up to the level and shows its knob while the pointer is on it. At its right
+stands the device's volume **step, as the Linn shows it**, as a large figure, with
+the **dB** it works out to in small type under it, for example **33** above
+−48.1 dB. The dB value is calculated from the
 device's own characteristics (the step where the gain is 0 dB, and the size of
 a step) and is an indication, not a measurement. Without that service the
 slider falls back to the standard UPnP 0-100% range. Changes are ramped in small steps, so clicks and fast
