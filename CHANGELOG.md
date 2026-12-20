@@ -14,7 +14,8 @@ All notable changes to Flou Player are documented here. The format follows
   chip taller, a wide one 13 px, and a logo drawn with hairlines gets stronger lines, so it doesn't fade to a faint
   speck. An old http:// address that no longer answers is tried over https://. Where a device names no logo, the
   icon stays. *Device info* in the Diagnostics dialog lists the maker, the logo's address and whether it could be
-  fetched; the log says why it is not shown.
+  fetched; the log says why it is not shown. The media server shows its own icon in the chip too, as in the
+  picker (the server symbol where it has none, or it doesn't load).
 
 ### Changed
 - **Inter everywhere**: the whole window uses the bundled Inter, a grotesque drawn for screens, instead of the

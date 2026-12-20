@@ -855,6 +855,15 @@ input[type='range']:hover::-webkit-slider-thumb {
   height: 13px;
   flex: 0 0 auto;
 }
+/* The media server's own icon (devices.js): a little larger than the symbols, reaching into the chip's padding, so
+   the chip keeps its height. */
+.devchip .devicon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: -2.5px 0;
+  object-fit: contain;
+}
 /* The output device's maker logo (a Linn logo), in place of its icon (openhome.js): in the chip's colour where the
    logo has a clear background (a mask), as it is otherwise. An upright one reaches into the chip's padding, so the
    chip keeps its height. */

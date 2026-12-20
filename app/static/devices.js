@@ -155,6 +155,26 @@ let chipLogo = null;
 const chipLogoHtml = (l) =>
   `<span class="makerlogo${l.mask ? ' mask' : ''}" role="img" aria-label="${esc(l.name || 'Maker')}" title="${esc(l.name)}"` +
   ` style="${esc(`--logo:url('${cssUrl(l.url)}');width:${l.w}px;height:${l.h}px`)}"></span>`;
+// The media server's own icon (from its UPnP description, as in the picker), in place of the media server symbol.
+// One that doesn't load gives way to the symbol, and isn't asked for again on the next redraw.
+const brokenChipIcons = new Set();
+const chipIconHtml = (sel, fallback) => {
+  const icon = sel.value ? sel.selectedOptions[0]?.dataset.icon : '';
+  return icon && !brokenChipIcons.has(icon) ? `<img class="devicon" alt="" src="${esc(icon)}">` : fallback;
+};
+function guardChipIcons(chip) {
+  chip.querySelectorAll('img.devicon').forEach((img) =>
+    img.addEventListener(
+      'error',
+      () => {
+        brokenChipIcons.add(img.getAttribute('src'));
+        img.insertAdjacentHTML('afterend', CHIP_SERVER);
+        img.remove();
+      },
+      { once: true },
+    ),
+  );
+}
 function drawDevChip() {
   const label = (sel) => (sel.value ? sel.selectedOptions[0]?.textContent.trim() || sel.value : '');
   const srv = label($('#server')),
@@ -172,8 +192,9 @@ function drawDevChip() {
         ? `<span class="devdot${standby ? ' standby' : ''}" title="${standby ? 'In standby' : 'On'}"></span>`
         : '';
   chip.innerHTML =
-    `${CHIP_SERVER}<span class="devname">${esc(srv || 'No media server')}</span><span class="sep">›</span>` +
+    `${chipIconHtml($('#server'), CHIP_SERVER)}<span class="devname">${esc(srv || 'No media server')}</span><span class="sep">›</span>` +
     `${$('#renderer').value === LOCAL_RENDERER_ID ? CHIP_LOCAL : chipLogo ? chipLogoHtml(chipLogo) : CHIP_RENDERER}<span class="devname">${esc(ren || 'No output device')}</span>${dot}${CHIP_CHEVRON}`;
+  guardChipIcons(chip);
 }
 // auto: opened by the app (nothing chosen yet), so it may close itself again once the remembered devices are back
 let deviceMenuAuto = false;

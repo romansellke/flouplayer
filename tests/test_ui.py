@@ -586,6 +586,39 @@ def test_an_upright_logo_is_taller_with_its_lines_made_stronger(page, api):
     assert alpha > 0.4 * 255 * 2  # 40% drawn at about 90%
 
 
+def test_the_media_server_shows_its_own_icon_in_the_device_chip(page, api):
+    # The icon from its UPnP description, as in the picker; one that doesn't load gives way to the symbol.
+    page.route(
+        "**/ms-icon.svg",
+        lambda r: r.fulfill(
+            body='<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#c33"/></svg>',
+            content_type="image/svg+xml",
+        ),
+    )
+    page.route("**/broken-icon.png", lambda r: r.fulfill(status=404, body=""))
+    open_app(page)
+    select_renderer(page)
+    height = "document.querySelector('#devChip').getBoundingClientRect().height"
+    before = page.evaluate(height)
+    page.evaluate("""() => { const s = document.querySelector('#server');
+        s.innerHTML += `<option value="ms1" data-icon="${location.origin}/ms-icon.svg">MinimServer</option>
+                        <option value="ms2" data-icon="${location.origin}/broken-icon.png">Other</option>`;
+        s.value = 'ms1'; drawDevChip() }""")
+    page.wait_for_function("document.querySelector('#devChip img.devicon')?.complete")
+    icon = page.evaluate("""() => { const i = document.querySelector('#devChip img.devicon'), r = i.getBoundingClientRect();
+        return { src: i.getAttribute('src'), w: r.width, h: r.height, next: i.nextElementSibling.textContent } }""")
+    assert icon["src"].endswith("/ms-icon.svg") and icon["next"] == "MinimServer"
+    assert (icon["w"], icon["h"]) == (18, 18) and page.evaluate(height) == before  # the chip keeps its height
+    page.evaluate("document.querySelector('#server').value = 'ms2'; drawDevChip()")
+    page.wait_for_function("!document.querySelector('#devChip img.devicon')")
+    assert page.evaluate("document.querySelectorAll('#devChip svg').length") == 3  # the server symbol again
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.evaluate("drawDevChip()")
+    page.wait_for_timeout(200)
+    assert not any("broken-icon" in u for u in requests)  # not asked for again
+
+
 def test_no_logo_where_the_device_names_none(page, api):
     device_routes(api, **{"/maker": dict(MAKER, image="", logo=False)})
     open_app(page)

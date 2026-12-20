@@ -19,7 +19,9 @@
   **Clear library** and **Columns** are in the **⋯** menu.
 - **Status line** (very bottom of the window): at its left the **device
   chip** with the chosen media server and output device (a dot shows whether
-  the output device is on or in standby). Where the output device names its
+  the output device is on or in standby). The media server shows its own
+  icon there, as in the picker (the server symbol where it has none, or it
+  doesn't load). Where the output device names its
   maker with a logo -- a Linn device does -- the **maker's logo** stands in
   place of the output device icon, before its name: Flou Player fetches it once
   and draws it in the chip's colour where its background is clear (Linn's
