@@ -238,11 +238,19 @@ const VOL_TICK_MS = 80;
 let volInfo = null; // {unity, dbPerStep} of the OpenHome device, for a live dB label while dragging
 const volDb = (raw) => (volInfo ? (raw - volInfo.unity) * volInfo.dbPerStep : null);
 const fmtDb = (db) => `${db > 0 ? '+' : ''}${db.toFixed(1)} dB`;
-// The volume label: the step number as the Linn shows it (bold, larger), then the dB it works out to
-// (from the device's own characteristics, smaller). Without dB values just the number / percentage.
+// The volume label: the step number as the Linn shows it (large), then the dB it works out to (from the device's
+// own characteristics, small, with a real minus sign). Without dB values just the number / percentage.
 function setVolumeLabel(step, db = null) {
   $('#volumeLabel').innerHTML =
-    `<b class="volstep">${esc(step)}</b>` + (db == null ? '' : `<span class="voldb">${esc(fmtDb(db))}</span>`);
+    `<b class="volstep">${esc(step)}</b>` +
+    (db == null ? '' : `<span class="voldb">${esc(fmtDb(db).replace('-', '\u2212'))}</span>`);
+  drawVolumeFill();
+}
+// The slider is filled up to the level (see .volgroup in style.css); empty with a fixed volume.
+function drawVolumeFill() {
+  const v = $('#volume'),
+    pct = volFixed || !+v.max ? 0 : (100 * +v.value) / +v.max;
+  v.style.setProperty('--vol', pct + '%');
 }
 // Fixed volume: the device's own volume control is switched off (Linn: "Internal volume control" off in its
 // configuration), an amplifier after it sets the level. The slider is greyed out and the label says so, like
@@ -255,6 +263,7 @@ function setVolumeFixed(on) {
   el.disabled = on;
   el.title = on ? "Fixed volume: the device's own volume control is switched off" : '';
   $('#volumeLabel').title = el.title;
+  drawVolumeFill();
 }
 async function refreshVolume() {
   if (!$('#renderer').value) return;
@@ -333,6 +342,7 @@ window.addEventListener('pointerup', () => {
 });
 $('#volume').oninput = (e) => {
   if (volFixed && !isLocal()) return;
+  drawVolumeFill();
   if (isLocal()) {
     $('#localAudio').volume = Math.max(0, Math.min(100, +e.target.value)) / 100;
     setVolumeLabel(`${e.target.value}%`);
