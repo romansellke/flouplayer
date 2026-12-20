@@ -123,7 +123,7 @@ function queueAlbumRow(list, artist) {
     total = list.reduce((a, en) => a + parseClock(en.duration || ''), 0),
     ids = list.map((en) => en.id).join(','),
     info = [artist, `${list.length} tracks`].filter(Boolean).join(' · ');
-  return `<tr class="qgroup${playing ? ' current' : ''}" data-first="${list[0].id}"><td class="n"></td><td class="qcover"><div ${cover(list[0].album_art)}></div></td><td class="qalbum" colspan="3"><b>${esc(list[0].album)}</b><span class="sub">${esc(info)}</span></td><td class="time">${total ? esc(fmtClock(total)) : ''}</td><td class="qx"><button type="button" data-qdel-group="${ids}" title="Remove this album from the queue" aria-label="Remove album">×</button></td></tr>`;
+  return `<tr class="qgroup${playing ? ' current' : ''}" data-first="${list[0].id}"><td class="n"></td><td class="qcover"><div ${cover(list[0].album_art)}></div></td><td class="qalbum" colspan="3"><b>${esc(list[0].album)}</b><span class="sub">${esc(info)}</span>${discogsLink(list[0].album, list[0].album_artist || artist)}</td><td class="time">${total ? esc(fmtClock(total)) : ''}</td><td class="qx"><button type="button" data-qdel-group="${ids}" title="Remove this album from the queue" aria-label="Remove album">×</button></td></tr>`;
 }
 let queueDrawn = '';
 function renderQueue() {
@@ -245,7 +245,7 @@ $('#queueList').addEventListener('click', async (e) => {
 });
 // Double-click: play this entry; on an album row, the album from its first track.
 $('#queueList').addEventListener('dblclick', async (e) => {
-  if (e.target.closest('button')) return;
+  if (e.target.closest('button, a')) return;
   const tr = e.target.closest('tr[data-id], tr[data-first]');
   if (!tr) return;
   try {
@@ -343,7 +343,7 @@ async function pollQueue(force = false) {
     const cur = queue.entries.find((en) => en.id === queue.currentId);
     if (queue.active && cur) {
       $('#playing').textContent = cur.title;
-      $('#playingSub').textContent = [cur.artist, cur.album].filter(Boolean).join(' · ');
+      setNowSub(cur.artist, cur.album, cur.album_artist);
       setNowCover(cur.album_art);
       syncNowPlayingFromQueue(cur);
       if (r.duration) setProgress(r.seconds, r.duration, queue.state === 'Playing');

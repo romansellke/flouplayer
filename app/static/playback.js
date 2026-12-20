@@ -108,7 +108,7 @@ async function playItem(t) {
     state.nowPlayingId = t.id;
     $('#jumpNowPlaying').disabled = false;
     $('#playing').textContent = t.title;
-    $('#playingSub').textContent = `${t.artist} · ${t.album}`;
+    setNowSub(t.artist, t.album, t.album_artist);
     setNowCover(t.album_art);
     markNowPlaying(prevId, t.id); // move the play icon to the now-playing track
   } catch (e) {

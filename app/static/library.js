@@ -395,7 +395,7 @@ function albumHtml([key, ts]) {
           <div class="albumtitle">${esc(album)} (${ts.length})</div>
           <div class="albumartist">${esc(albumArtistLabel(ts))}</div>
           <div class="meta">${esc(ts[0].year)}</div>
-          <div class="albumqueue"><button type="button" data-qplay-album="${esc(key)}" title="Play album (replaces the queue)">▶</button><button type="button" data-qadd-album="${esc(key)}" title="Add album to queue">+ Queue</button></div>
+          <div class="albumqueue"><button type="button" data-qplay-album="${esc(key)}" title="Play album (replaces the queue)">▶</button><button type="button" data-qadd-album="${esc(key)}" title="Add album to queue">+ Queue</button>${discogsLink(ts[0].album, albumArtistLabel(ts))}</div>
         </div>
       </div>
       <div class="trackscroll"><table class="tracks"><tbody>
