@@ -55,6 +55,22 @@ def test_discover_presents_a_linn_player_once_and_remembers_it(monkeypatch):
     assert set(known) == {oh.udn, av.udn, srv.udn}  # incl. the sibling, needed later for the OpenHome services
 
 
+def test_a_player_is_named_by_its_room_as_in_the_linn_app(monkeypatch):
+    # A Linn player's UPnP name is "Linn <room>"; the Linn app shows the room the user gave it.
+    oh, av, state = linn_player(room="Living room")
+    srv = media_server()
+    monkeypatch.setattr(devices_api, "_find", lambda timeout: [oh, av, srv])
+    r = {d["name"]: d for d in client.get("/api/discover").json()["devices"]}
+    assert set(r) == {"Living room", "Music Server"}  # the media server keeps its UPnP name
+    assert r["Living room"]["friendly_name"] == "Linn Majik DSM"
+    assert get(f"/api/devices/{oh.udn}/services").json()["name"] == "Living room"
+    state["room"] = "Kitchen"  # renamed in the Linn app: a new search picks it up
+    assert "Kitchen" in [d["name"] for d in client.get("/api/discover").json()["devices"]]
+    oh.service("Product").actions["Product"] = lambda: (_ for _ in ()).throw(RuntimeError("no answer"))
+    assert "Linn Majik DSM" in [d["name"] for d in client.get("/api/discover").json()["devices"]]
+    app_state.devices.clear()
+
+
 def test_restore_reconnects_by_url_and_skips_dead_devices(monkeypatch):
     oh, av, _ = linn_player()
     srv = media_server()

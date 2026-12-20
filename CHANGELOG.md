@@ -6,6 +6,13 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **A Linn player is named by its room, as in the Linn app**: its UPnP name is "Linn" and the room ("Linn Living
+  room"), so next to the Linn logo the device chip read "Linn Linn Living room" -- or "Linn Linn Majik DSM" for a
+  room called "Linn Majik DSM". OpenHome players are now named by the room the device reports (*Product* service):
+  "Living room · Majik DSM". A room renamed in the Linn app shows after *Search devices* or the next start.
+  *Device info* in the Diagnostics dialog also shows the UPnP name.
+
 ## [0.26.0] - 2026-12-20
 
 ### Added

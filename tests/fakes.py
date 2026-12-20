@@ -78,6 +78,13 @@ def linn_player(host="192.168.1.21", **overrides):
             ][Index],
             "SetSourceIndex": lambda Value: state.update(source=Value) or {},
             "Attributes": lambda: {"Value": state["attributes"]},
+            "Product": lambda: {
+                "Room": state.get("room", ""),
+                "Name": "Majik DSM",
+                "Info": "",
+                "Url": "",
+                "ImageUri": "",
+            },
             "Manufacturer": lambda: {
                 "Name": "Linn Products Ltd",
                 "Info": "Linn high-fidelity",
