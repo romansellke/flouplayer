@@ -361,7 +361,7 @@ function updateReadyState() {
     .querySelectorAll('.transport button, .transport input[type=range]')
     .forEach((el) => el.classList.toggle('disabled', !ready));
   if (!state.nowPlayingId)
-    $('#playingSub').textContent = ready ? 'Local Music Control' : 'Choose an output device (bottom left) to play';
+    setNowSub(ready ? 'Local Music Control' : 'Choose an output device (bottom left) to play', '');
 }
 
 // Busy state for buttons: a spinner and new label, same width (no
@@ -380,6 +380,38 @@ function setBusy(btn, on, label) {
     btn.classList.remove('busy');
     btn.removeAttribute('aria-busy');
   }
+}
+
+// ---------- Discogs: look an album up ----------
+// A Discogs search for the album: its (album) artist and its title, without edition notes like "(Remastered 2011)"
+// or "[Deluxe Edition]" that Discogs titles don't carry, and without the artist for a compilation ("Various
+// Artists"). Discogs ranks the album itself first. The link opens in the browser (target=_blank: the window hands
+// it on), so the app itself sends nothing to Discogs.
+const DISCOGS_SEARCH = 'https://www.discogs.com/search/?type=all&q=';
+const EDITION_NOTE =
+  /\s*[([][^)\]]*\b(remaster(ed)?|deluxe|edition|expanded|anniversary|bonus|reissue|remix(ed)?|mono|stereo|version)\b[^)\]]*[)\]]/gi;
+const VARIOUS = /^(various( artists)?|va|v\.a\.|verschiedene( interpreten)?|diverse( interpreten)?)$/i;
+function discogsUrl(album, artist) {
+  const title = (album || '').replace(EDITION_NOTE, '').replace(/\s+/g, ' ').trim();
+  if (!title || /^unknown album$/i.test(title)) return '';
+  const who = VARIOUS.test((artist || '').trim()) ? '' : (artist || '').trim();
+  return DISCOGS_SEARCH + encodeURIComponent([who, title].filter(Boolean).join(' '));
+}
+const DISCOGS_ICON =
+  '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="8" cy="8" r="2.100" fill="none" stroke="currentColor" stroke-width="1.300"/><circle cx="8" cy="8" r=".6" fill="currentColor"/></svg>';
+// The link with the record icon, or '' where there is nothing to look up.
+function discogsLink(album, artist) {
+  const url = discogsUrl(album, artist);
+  return url
+    ? `<a class="discogs" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Look this album up on Discogs" aria-label="Look this album up on Discogs">${DISCOGS_ICON}</a>`
+    : '';
+}
+// The line under the title in the header (artist · album), and the Discogs link beside it for the album.
+function setNowSub(artist, album, albumArtist = '') {
+  $('#playingSub').textContent = [artist, album].filter(Boolean).join(' · ');
+  const url = discogsUrl(album, albumArtist || artist);
+  if (url) $('#npDiscogs').href = url;
+  $('#playingSub').parentElement.classList.toggle('haslink', !!url);
 }
 
 // Albums are told apart by name AND album artist, so e.g. several

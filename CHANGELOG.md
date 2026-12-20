@@ -6,6 +6,13 @@ All notable changes to Flou Player are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Look an album up on Discogs**: a record icon beside an album's ▶ and + Queue (in the Library and in Live
+  browsing), beside an album's row in the queue, and -- while the pointer is on the display -- beside artist · album
+  in the header for what is playing. It opens a Discogs search for the album in the browser: album artist and title,
+  without edition notes like "(Remastered 2011)" or "[Deluxe Edition]", and without the artist for "Various
+  Artists"; the album itself is usually the first hit. Flou Player itself sends nothing to Discogs.
+
 ### Fixed
 - **A Linn player is named by its room, as in the Linn app**: its UPnP name is "Linn" and the room ("Linn Living
   room"), so next to the Linn logo the device chip read "Linn Linn Living room" -- or "Linn Linn Majik DSM" for a

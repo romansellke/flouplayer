@@ -209,6 +209,13 @@ iTunes-style column browser and instant searching across everything.
   filters or search hide it (cached library), or you have since left its
   folder (Live), it first switches back to its album or folder.
 - **Right-click** a track or an album to inspect its raw metadata.
+- **Discogs:** the record icon beside an album's **▶** and **+ Queue** (shown
+  while the pointer is on the album) opens a Discogs search for it in your
+  browser: album artist and title, without edition notes like "(Remastered
+  2011)", and without the artist for "Various Artists". The album itself is
+  usually the first hit. The same icon is beside an album's row in the queue
+  and, while the pointer is on the display, beside artist · album in the
+  header, for what is playing. Flou Player itself sends nothing to Discogs.
 - Long track titles don't wrap under the cover: the track table scrolls
   sideways instead.
 

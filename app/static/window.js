@@ -113,7 +113,7 @@ document.addEventListener('keydown', (e) => {
 // Dragging the window: only from the empty parts of the top bar and from the track title -- the element pressed
 // itself must be one of these, so a slider or button in the bar still works as usual. The page reports where the
 // window should go, at most one report at a time (always the latest position).
-const WINDOW_DRAG_FROM = 'header, .lcd, .lcdtext, #playing, #playingSub, #npQuality';
+const WINDOW_DRAG_FROM = 'header, .lcd, .lcdtext, #playing, .npsub, #playingSub, #npQuality';
 let winDrag = null;
 document.addEventListener('mousedown', (e) => {
   if (!appWindow.frameless || e.button !== 0 || e.detail > 1 || !e.target.matches?.(WINDOW_DRAG_FROM)) return;

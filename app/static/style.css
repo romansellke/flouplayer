@@ -649,6 +649,35 @@ input[type='range']:hover::-webkit-slider-thumb {
   color: var(--muted);
   font-size: 14px;
 }
+/* The line under the title, with the Discogs link for the album at its right (core.js setNowSub): the link shows
+   while the pointer is on the display; an empty box of its width at the left keeps the line centred. */
+.npsub {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+.npsub #playingSub {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.npsub.haslink::before {
+  content: '';
+  flex: 0 0 24px;
+}
+#npDiscogs {
+  flex: 0 0 24px;
+  justify-content: end;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.lcd:hover #npDiscogs,
+#npDiscogs:focus-visible {
+  opacity: 1;
+}
+.npsub:not(.haslink) #npDiscogs {
+  display: none;
+}
 /* A narrow window: the middle between the transport keys and the views would leave the title too little room
    beside the cover, so the cover and the title get a row of their own, with a smaller cover. */
 @media (max-width: 1060px) {
@@ -2058,6 +2087,35 @@ button.crumb:hover {
 }
 .albumqueue {
   margin-top: 4px;
+}
+/* Discogs: look the album up (core.js discogsLink), a record beside the album's buttons -- shown, like them, while
+   the pointer is on the album (in the queue: on its row) */
+a.discogs {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: none;
+}
+a.discogs svg {
+  width: 14px;
+  height: 14px;
+}
+a.discogs:hover {
+  color: var(--text);
+}
+.albumqueue a.discogs,
+.qtable .qalbum a.discogs {
+  padding: 0 4px;
+  vertical-align: middle;
+  visibility: hidden;
+}
+.qtable .qalbum a.discogs {
+  margin-left: 6px;
+}
+.album:hover .albumqueue a.discogs,
+.qtable tr.qgroup:hover a.discogs,
+a.discogs:focus-visible {
+  visibility: visible;
 }
 
 .facets.collapsed {

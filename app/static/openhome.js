@@ -216,7 +216,7 @@ async function pollStream(force = true) {
     const n = r.supported && r.now;
     if (n && !isLocal() && !(queue.supported && queue.active)) {
       $('#playing').textContent = n.title;
-      $('#playingSub').textContent = [n.artist, n.album].filter(Boolean).join(' · ');
+      setNowSub(n.artist, n.album);
       setNowCover(n.art);
     }
   } catch (e) {

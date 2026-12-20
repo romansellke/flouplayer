@@ -1056,6 +1056,68 @@ def start_cached_with_player(page, api, tracks):
     page.wait_for_selector(".album")
 
 
+def test_the_discogs_search_names_the_album_without_its_edition_notes(page, api):
+    open_app(page)
+    url = "(a) => discogsUrl(...a)"
+    base = "https://www.discogs.com/search/?type=all&q="
+    assert page.evaluate(url, ["Kind of Blue", "Miles Davis"]) == base + "Miles%20Davis%20Kind%20of%20Blue"
+    assert page.evaluate(url, ["Abbey Road (Remastered 2009)", "The Beatles"]) == base + "The%20Beatles%20Abbey%20Road"
+    assert page.evaluate(url, ["Blue [Deluxe Edition]", "Joni Mitchell"]) == base + "Joni%20Mitchell%20Blue"
+    assert page.evaluate(url, ["Pure Jazz Moods", "Various Artists"]) == base + "Pure%20Jazz%20Moods"  # a compilation
+    assert page.evaluate(url, ["Unknown Album", "X"]) == "" and page.evaluate(url, ["", "X"]) == ""
+    assert page.evaluate(url, ["Rock & Roll?", "AC/DC"]) == base + "AC%2FDC%20Rock%20%26%20Roll%3F"
+
+
+def test_an_album_and_the_playing_track_can_be_looked_up_on_discogs(page, api):
+    start_cached_with_player(page, api, [dict(track(1, album="Kind of Blue", album_artist="Miles Davis"), id="c1")])
+    link = page.locator(".album .albumqueue a.discogs")
+    assert link.get_attribute("href").endswith("q=Miles%20Davis%20Kind%20of%20Blue")
+    assert link.get_attribute("target") == "_blank" and "noopener" in link.get_attribute("rel")
+    assert page.evaluate("getComputedStyle(document.querySelector('.albumqueue a.discogs')).visibility") == "hidden"
+    page.hover(".album .albuminfo")
+    assert link.is_visible()  # beside ▶ and + Queue, while the pointer is on the album
+
+    height = "document.querySelector('header').getBoundingClientRect().height"
+    before = page.evaluate(height)
+    assert page.is_hidden("#npDiscogs")  # nothing playing: nothing to look up
+    page.dblclick("[data-item=c1]")
+    page.wait_for_selector(".npsub.haslink")
+    assert page.get_attribute("#npDiscogs", "href").endswith("q=Miles%20Davis%20Kind%20of%20Blue")
+    assert page.evaluate(height) == before  # the header keeps its height
+    sub = page.evaluate("""() => { const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const lcd = r('.lcdtext'), t = r('#playingSub'); return [lcd.left + lcd.width / 2, t.left + t.width / 2] }""")
+    assert abs(sub[0] - sub[1]) < 1  # the line stays centred
+    page.hover(".lcd")
+    page.wait_for_function("getComputedStyle(document.querySelector('#npDiscogs')).opacity === '1'")
+    page.evaluate("setNowSub('Radio Paradise', '')")  # a station: no album
+    assert page.is_hidden("#npDiscogs")
+
+
+def test_an_album_in_the_queue_can_be_looked_up_on_discogs(page, api):
+    entries = [
+        {
+            "id": i,
+            "uri": f"u{i}",
+            "title": f"T{i}",
+            "artist": "Miles Davis",
+            "album_artist": "Miles Davis",
+            "album": "Kind of Blue",
+            "album_art": "",
+            "duration": "0:03:00",
+        }
+        for i in (1, 2)
+    ]
+    api.routes["/queue"] = {"active": True, "token": 1, "entries": entries, "current_id": 1, "state": "Playing"}
+    start_cached_with_player(page, api, [dict(track(1, album_artist="Band"), id="c1")])
+    page.wait_for_function("queue.supported")
+    page.click("#tabQueue")
+    page.wait_for_selector("tr.qgroup a.discogs", state="attached")
+    assert page.get_attribute("tr.qgroup a.discogs", "href").endswith("q=Miles%20Davis%20Kind%20of%20Blue")
+    page.hover("tr.qgroup .qalbum")
+    assert page.is_visible("tr.qgroup a.discogs")
+    assert page.get_attribute("#npDiscogs", "href").endswith("q=Miles%20Davis%20Kind%20of%20Blue")  # what plays
+
+
 def test_ctrl_arrows_step_through_the_displayed_tracks_in_the_cached_library(page, api):
     start_cached_with_player(page, api, [dict(track(i, album_artist="Band"), id=f"c{i}") for i in (1, 2, 3)])
     page.dblclick("[data-item=c1]")
