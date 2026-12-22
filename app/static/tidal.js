@@ -248,10 +248,7 @@ $('#tidalResults').addEventListener('click', (e) => {
 });
 // Double-click: in an album, the whole album plays from that track (as in the library);
 // a single search result is added and played without clearing the queue.
-$('#tidalResults').addEventListener('dblclick', (e) => {
-  if (e.target.closest('button')) return;
-  const tr = e.target.closest('tr[data-ti]');
-  if (!tr) return;
+onRowDoubleClick($('#tidalResults'), 'tr[data-ti]', (tr) => {
   const list = tidalShownTracks(),
     i = +tr.dataset.ti;
   if (tidal.view.type === 'album') {

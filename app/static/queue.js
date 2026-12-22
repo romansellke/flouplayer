@@ -244,10 +244,7 @@ $('#queueList').addEventListener('click', async (e) => {
   pollQueue(true);
 });
 // Double-click: play this entry; on an album row, the album from its first track.
-$('#queueList').addEventListener('dblclick', async (e) => {
-  if (e.target.closest('button, a')) return;
-  const tr = e.target.closest('tr[data-id], tr[data-first]');
-  if (!tr) return;
+onRowDoubleClick($('#queueList'), 'tr[data-id], tr[data-first]', async (tr) => {
   try {
     await queueApi({ action: 'seek', id: +(tr.dataset.id || tr.dataset.first) });
     pollQueue(true);

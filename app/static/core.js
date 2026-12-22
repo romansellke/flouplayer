@@ -352,6 +352,30 @@ function notify(msg) {
   showToast(msg);
 }
 
+// Double-click on a row of a list: run(row). Two clicks on the same row count, whether or not the system reports
+// them as a double-click: that depends on the desktop's settings and on the mouse not moving, and a double-click it
+// doesn't report was simply lost. The browser's own dblclick still counts (a longer interval set on the desktop).
+const DOUBLE_CLICK_MS = 600;
+function onRowDoubleClick(list, rows, run) {
+  let first = null, // the click that may become a double-click: {key, at}
+    done = false; // the last click already ran it: the dblclick that follows is the same one
+  const rowOf = (e) => (e.target.closest('button, a') ? null : e.target.closest(rows));
+  // by its data, not the element: the list may be drawn again between the clicks
+  const keyOf = (row) => JSON.stringify(row.dataset);
+  list.addEventListener('click', (e) => {
+    const row = rowOf(e);
+    done = !!row && !!first && first.key === keyOf(row) && e.timeStamp - first.at <= DOUBLE_CLICK_MS;
+    first = row && !done ? { key: keyOf(row), at: e.timeStamp } : null;
+    if (done) run(row);
+  });
+  list.addEventListener('dblclick', (e) => {
+    const row = rowOf(e);
+    if (row && !done) run(row);
+    done = false;
+    first = null;
+  });
+}
+
 // Dims the transport controls and hints in the display when playback
 // can't actually do anything yet (no output device chosen) -- so it's
 // visible up front instead of only failing silently on double-click.

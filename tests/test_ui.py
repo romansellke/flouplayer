@@ -1172,6 +1172,24 @@ def test_double_click_on_an_openhome_device_plays_the_album_through_the_device_q
     assert not [p for p in api.posts if p.get("action") == "set_uri"]
 
 
+def test_two_clicks_the_system_does_not_report_as_a_double_click_still_play_the_track(page, api):
+    api.routes["/queue"] = queue_api()
+    start_cached_with_player(page, api, [dict(track(i, album_artist="Band"), id=f"c{i}") for i in (1, 2, 3)])
+    page.wait_for_function("queue.supported")
+    replaced = lambda: [p["start"] for p in api.posts if p.get("action") == "replace"]  # noqa: E731
+    page.click("[data-item=c1]")  # one click, or one each on two rows: nothing
+    page.click("[data-item=c3]")
+    page.wait_for_timeout(700)
+    assert replaced() == []
+    page.click("[data-item=c2]", position={"x": 60, "y": 8})  # too far apart for the browser's own dblclick
+    page.click("[data-item=c2]", position={"x": 90, "y": 8})
+    page.wait_for_timeout(700)
+    assert replaced() == [1]
+    page.dblclick("[data-item=c3]")  # one the browser does report plays once, not twice
+    page.wait_for_timeout(200)
+    assert replaced() == [1, 2]
+
+
 def test_if_the_device_queue_fails_double_click_falls_back_to_the_single_track(page, api):
     api.routes["/queue"] = queue_api(fail=True)
     start_cached_with_player(page, api, [dict(track(i, album_artist="Band"), id=f"c{i}") for i in (1, 2)])

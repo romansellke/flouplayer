@@ -122,10 +122,7 @@ $('#radioResults').addEventListener('click', (e) => {
     radioQueue(radioPick(add.dataset.radd));
   }
 });
-$('#radioResults').addEventListener('dblclick', (e) => {
-  if (e.target.closest('button')) return;
-  const tr = e.target.closest('tr[data-rs],tr[data-rf]');
-  if (!tr) return;
+onRowDoubleClick($('#radioResults'), 'tr[data-rs],tr[data-rf]', (tr) => {
   radioQueue(radioPick(tr.dataset.rs !== undefined ? 'rs:' + tr.dataset.rs : 'rf:' + tr.dataset.rf), { replace: true });
 });
 const radioQuality = () => ({ bitrate_min: +$('#radioMinRate').value || 0, codec: $('#radioCodec').value });

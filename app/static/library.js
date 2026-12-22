@@ -500,11 +500,14 @@ function markNowPlaying(prevId, newId) {
 }
 
 // One set of handlers for all (also later-rendered) rows and albums.
-$('#content').addEventListener('dblclick', (e) => {
-  if (e.target.closest('button')) return;
-  const tr = e.target.closest('[data-item]');
-  const t = tr && state.view.byId.get(tr.dataset.item);
-  if (t) useDeviceQueue() ? playViaQueue(t) : playItem(t);
+onRowDoubleClick($('#content'), '[data-item]', (tr) => {
+  const t = state.view.byId.get(tr.dataset.item);
+  if (!t) return;
+  tr.classList.remove('flash'); // seen: the device may take a moment until it plays
+  void tr.offsetWidth;
+  tr.classList.add('flash');
+  log(`Double-click: play "${t.title}"${useDeviceQueue() ? ' through the device queue' : ''}`);
+  useDeviceQueue() ? playViaQueue(t) : playItem(t);
 });
 $('#content').addEventListener('contextmenu', (e) => {
   const tr = e.target.closest('[data-item]');
