@@ -14,6 +14,12 @@ All notable changes to Flou Player are documented here. The format follows
   Artists"; the album itself is usually the first hit. Flou Player itself sends nothing to Discogs.
 
 ### Fixed
+- **Albums of several CDs mixed up their tracks**: the Library sorted an album by track number only, so two CDs read
+  1, 1, 2, 2, 3, 3. Tracks are now sorted by disc, then number, with a line "CD 1", "CD 2" ... above each disc, in the
+  Library and in Live browsing; *Play album* and next / previous follow the same order. MinimServer sends no disc
+  number, so it is read from the file name ("2-01 Title.flac") or the folder ("CD 2"). Library health checks the
+  track numbers of each disc on its own. A library loaded before must be
+  loaded once more (*⋯ → Load library*).
 - **Double-clicking a track did nothing on some desktops**: whether two clicks are a double-click was left to the
   system, and one it didn't report was lost without a message. In the Library, Live browsing, TIDAL, Radio and the
   Queue two clicks on the same row now count by themselves (up to 0.6 s apart, the mouse may move a little). In the

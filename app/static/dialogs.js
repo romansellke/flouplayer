@@ -25,6 +25,7 @@ function formatTrackMeta(t) {
     `Genre: ${t.genre || '(not set)'}`,
     `Date: ${t.date || '(not set)'}`,
     `Track #: ${t.track_number || '(not set)'}`,
+    `Disc #: ${t.disc_number || '(not set)'}`,
     `Object class: ${t.class || '(not set)'}`,
     `Album art URI: ${t.album_art || '(not set)'}`,
     '',

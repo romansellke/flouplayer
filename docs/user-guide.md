@@ -170,6 +170,9 @@ iTunes-style column browser and instant searching across everything.
   quality comes from the file's format and the sample rate / bit depth the
   server reports; tracks where it can't be told appear only under *All
   qualities*.
+- **Several CDs:** an album of several CDs is listed disc by disc, under
+  "CD 1", "CD 2" ... The disc comes from the server or, as MinimServer sends
+  none, from the file name (`2-01 Title.flac`) or folder (`CD 2`).
 - **Album order:** albums are sorted by Album Artist (the name shown next to
   the cover; for albums without that tag the artist, if all tracks share one),
   then by album title. Albums with no artist information at all come last.

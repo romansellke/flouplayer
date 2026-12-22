@@ -117,11 +117,13 @@ function renderLive() {
   const groups = {};
   tracks.forEach((t) => (groups[albumKey(t)] ??= []).push(t));
   // Search results come in the server's relevance order: put each album's tracks back in track order
-  // (stable sort, so tracks without a number keep their place). A folder keeps the server's order.
-  if (live.stack[live.stack.length - 1].search != null)
-    Object.values(groups).forEach((ts) =>
-      ts.sort((a, b) => (parseInt(a.track_number) || 0) - (parseInt(b.track_number) || 0)),
-    );
+  // (stable sort, so tracks without a number keep their place). A folder keeps the server's order; only the
+  // discs of an album of several are kept together.
+  const searched = live.stack[live.stack.length - 1].search != null;
+  Object.values(groups).forEach((ts) => {
+    if (searched) ts.sort(byTrack);
+    else if (hasDiscs(ts)) ts.sort(byDisc);
+  });
   const entries = Object.entries(groups);
   state.currentPlaylist = entries.flatMap(([, ts]) => ts);
   state.view = { entries, groups, byId: new Map(tracks.map((t) => [t.id, t])), rendered: entries.length };

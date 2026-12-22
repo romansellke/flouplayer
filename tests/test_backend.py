@@ -1182,3 +1182,29 @@ def test_without_an_update_id_nothing_is_claimed():
     client.post("/api/scan", json={"device_id": srv.udn, "object_id": "0"})
     assert client.get(f"/api/library/changed?device_id={srv.udn}").json() == {"known": False}
     app_state.devices.clear()
+
+
+@pytest.mark.parametrize(
+    "tag, uri, disc",
+    [
+        ("", "http://h:9790/minimserver/*/music/David*20Sylvian/A*20Victim/2-01*20Jean*20the*20Birdman.mp3", "2"),
+        ("", "http://h:9790/minimserver/*/music/A/B/2-01*20Jean.flac/$!transcode-24.wav", "2"),
+        ("", "http://h/music/A%20Victim/1-16%20Heartbeat.mp3", "1"),
+        ("", "http://h:9790/minimserver/*/music/A/CD02/01.01.flac", "2"),
+        ("2/3", "http://h/1-01 x.mp3", "2"),  # the tag wins
+        ("", "http://h:9790/minimserver/*/music/A/B/01*20Title.mp3", ""),
+        ("", "http://h:9790/minimserver/*/music/A/2016-02-19*20Cologne/01*20Title.mp3", ""),
+        ("", "http://h:9790/minimserver/*/music/A/CDs/2010-12*20Title.mp3", ""),
+        ("", "http://h/stream/8231", ""),
+    ],
+)
+def test_disc_number_from_the_tag_or_the_file_path(tag, uri, disc):
+    from app.didl import parse_didl
+
+    extra = f"<upnp:originalDiscNumber>{tag}</upnp:originalDiscNumber>" if tag else ""
+    xml = (
+        '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" xmlns:dc="http://purl.org/dc/elements/1.1/"'
+        ' xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/"><item id="1"><dc:title>T</dc:title>'
+        f'{extra}<res protocolInfo="http-get:*:audio/mpeg:*">{uri}</res></item></DIDL-Lite>'
+    )
+    assert parse_didl(xml)[0]["disc_number"] == disc

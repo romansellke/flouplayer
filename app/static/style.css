@@ -1813,6 +1813,18 @@ button.crumb:hover {
 .tracks tr:hover {
   background: var(--card);
 }
+.tracks tr.disc td {
+  padding: 12px 10px 4px;
+  border-radius: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tracks tr.disc:first-child td {
+  padding-top: 6px;
+}
+.tracks tr.disc:hover {
+  background: none;
+}
 .tracks .n {
   width: 38px;
   text-align: right;

@@ -2586,3 +2586,58 @@ def test_an_album_row_plays_and_removes_the_whole_album(page, api):
         {"action": "delete", "id": 1},
         {"action": "delete", "id": 2},
     ]
+
+
+def disc_tracks():
+    def t(disc, n):
+        x = track(n, album="Two discs", album_artist="A")
+        return dict(x, id=f"d{disc}-{n}", title=f"T{disc}-{n}", disc_number=str(disc))
+
+    return [t(d, n) for n in (1, 2, 3) for d in (2, 1)] + [dict(track(9, album="Plain", album_artist="A"), id="p9")]
+
+
+def album_rows(page, nth=0):
+    return page.evaluate(
+        "n => [...document.querySelectorAll('.album')[n].querySelectorAll('.tracks tr')]"
+        ".map(r => r.className.includes('disc') ? r.textContent : r.querySelector('.title').textContent)",
+        nth,
+    )
+
+
+def test_an_album_of_two_discs_is_listed_disc_by_disc(page, api):
+    tracks = disc_tracks()
+    api.routes["library/cached"] = {"tracks": tracks, "count": len(tracks), "scan_root": "root", "scanned_at": 1}
+    page.add_init_script("localStorage.setItem('flou_libmode','cached')")
+    open_app(page)
+    page.wait_for_selector(".album")
+    assert album_rows(page, 0) == ["Track 9"]  # one disc: no heading
+    in_order = ["T1-1", "T1-2", "T1-3", "T2-1", "T2-2", "T2-3"]
+    assert album_rows(page, 1) == ["CD 1", *in_order[:3], "CD 2", *in_order[3:]]
+    # Next, Previous and "Play album" follow the same order
+    assert page.evaluate("state.currentPlaylist.map(t => t.title)") == ["Track 9", *in_order]
+    assert page.evaluate("Object.values(state.view.groups).find(g => g.length > 1).map(t => t.title)") == in_order
+
+
+def test_live_browsing_keeps_the_discs_of_a_folder_together(page, api):
+    open_app(page)
+    page.evaluate(
+        "ts => { live.stack = [{id: '1', title: 'x'}]; live.containers = []; live.tracks = ts;"
+        " live.loaded = live.total = ts.length; renderLive() }",
+        disc_tracks()[:6],
+    )
+    assert album_rows(page) == ["CD 1", "T1-1", "T1-2", "T1-3", "CD 2", "T2-1", "T2-2", "T2-3"]
+
+
+def test_health_checks_the_track_numbers_of_each_disc(page, api):
+    open_app(page)
+
+    def t(i, album, disc, number):
+        return dict(htrack(i, album=album, album_artist="C", artist="C", number=number), disc_number=str(disc))
+
+    r = analyze(
+        page,
+        [t(1, "Good", 1, 1), t(2, "Good", 1, 2), t(3, "Good", 2, 1), t(4, "Good", 2, 2)]
+        + [t(5, "Through", 1, 1), t(6, "Through", 1, 2), t(7, "Through", 2, 3)]
+        + [t(8, "Gap", 1, 1), t(9, "Gap", 2, 1), t(10, "Gap", 2, 3)],
+    )
+    assert {x[2]: x[3] for x in r["track_numbers"]} == {"Gap": "CD 2: missing: 2"}

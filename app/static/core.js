@@ -440,6 +440,12 @@ function setNowSub(artist, album, albumArtist = '') {
 
 // Albums are told apart by name AND album artist, so e.g. several
 // "Greatest Hits" by different artists don't merge into one.
+// The disc of a track in an album of several (0: unknown), and the order of an album's tracks: disc, then number.
+// Tracks without a number keep their place (the sort is stable).
+const discOf = (t) => parseInt(t.disc_number) || 0;
+const byDisc = (a, b) => discOf(a) - discOf(b);
+const byTrack = (a, b) => byDisc(a, b) || (parseInt(a.track_number) || 0) - (parseInt(b.track_number) || 0);
+const hasDiscs = (ts) => new Set(ts.map(discOf).filter(Boolean)).size > 1;
 function albumKey(t) {
   return (t.album || 'Unknown Album') + '\u0001' + (t.album_artist || '');
 }

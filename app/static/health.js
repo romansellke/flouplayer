@@ -61,6 +61,21 @@ const HEALTH_CHECKS = [
   ],
 ];
 
+// What is wrong with the numbering of these tracks: none, repeated or missing numbers.
+function numberProblems(ts) {
+  const nums = ts.map((t) => parseInt(t.track_number) || 0),
+    valid = nums.filter((x) => x > 0),
+    problems = [];
+  if (valid.length < ts.length) problems.push(`${ts.length - valid.length} without number`);
+  const dups = [...new Set(valid.filter((x, i) => valid.indexOf(x) !== i))].sort((a, b) => a - b);
+  if (dups.length) problems.push(`repeated: ${dups.join(', ')}`);
+  const uniq = [...new Set(valid)].sort((a, b) => a - b),
+    gaps = [];
+  for (let i = 1; i < (uniq[uniq.length - 1] || 0); i++) if (!uniq.includes(i)) gaps.push(i);
+  if (gaps.length)
+    problems.push(`missing: ${gaps.length > 6 ? gaps.slice(0, 6).join(', ') + ' ...' : gaps.join(', ')}`);
+  return problems;
+}
 function analyzeLibrary(tracks) {
   const groups = new Map(); // albums, told apart by title AND Album Artist (see albumKey)
   for (const t of tracks) {
@@ -91,17 +106,14 @@ function analyzeLibrary(tracks) {
     if (!covers) add('no_cover', '');
     else if (covers < n) add('partial_cover', `${n - covers} of ${n} tracks without`);
     if (n > 1) {
-      const nums = ts.map((t) => parseInt(t.track_number) || 0),
-        valid = nums.filter((x) => x > 0),
-        problems = [];
-      if (valid.length < n) problems.push(`${n - valid.length} without number`);
-      const dups = [...new Set(valid.filter((x, i) => valid.indexOf(x) !== i))].sort((a, b) => a - b);
-      if (dups.length) problems.push(`repeated: ${dups.join(', ')}`);
-      const uniq = [...new Set(valid)].sort((a, b) => a - b),
-        gaps = [];
-      for (let i = 1; i < (uniq[uniq.length - 1] || 0); i++) if (!uniq.includes(i)) gaps.push(i);
-      if (gaps.length)
-        problems.push(`missing: ${gaps.length > 6 ? gaps.slice(0, 6).join(', ') + ' ...' : gaps.join(', ')}`);
+      // Several discs: fine when numbered through, otherwise each disc is checked on its own.
+      let problems = numberProblems(ts);
+      if (problems.length && hasDiscs(ts))
+        problems = [...new Set(ts.map(discOf))]
+          .sort((a, b) => a - b)
+          .flatMap((d) =>
+            numberProblems(ts.filter((t) => discOf(t) === d)).map((p) => `${d ? `CD ${d}` : 'no disc'}: ${p}`),
+          );
       if (problems.length) add('track_numbers', problems.join('; '));
       const titles = ts.map((t) => nameKey(t.title)),
         dupT = [...new Set(titles.filter((x, i) => x && titles.indexOf(x) !== i))];
