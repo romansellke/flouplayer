@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import re
+import urllib.parse
 import xml.etree.ElementTree as ET
 
 from app.upnp import local_name
@@ -113,6 +114,27 @@ def child_texts(node, name):
     return values
 
 
+# "2-01 Title.flac" -> disc 2; a folder "CD 2", "Disc 02 - Live" ... -> disc 2
+DISC_FILE_RE = re.compile(r"(\d{1,2})-\d{2,3}(?=\D)")
+DISC_FOLDER_RE = re.compile(r"(?:cd|dis[ck])[\s._-]*0*(\d{1,2})(?=\D|$)", re.IGNORECASE)
+
+
+def disc_number(node, uri):
+    """The disc of a multi-disc album as a string, "" if unknown. Servers that send upnp:originalDiscNumber are taken
+    at their word; MinimServer sends no disc number at all, but its stream address holds the file's path (with *20
+    for %20), so the disc is read from the file name or from the folder the file lies in."""
+    tagged = re.match(r"\s*0*(\d+)", child_text(node, "originalDiscNumber"))
+    if tagged:
+        return tagged[1]
+    path = urllib.parse.unquote(re.sub(r"\*([0-9a-fA-F]{2})", r"%\1", uri.split("?")[0]))
+    parts = [p for p in path.split("/") if p and not p.startswith("$!")]  # "/$!transcode.wav" follows the file name
+    found = DISC_FILE_RE.match(parts[-1]) if parts else None
+    if not found and len(parts) > 1:
+        found = DISC_FOLDER_RE.match(parts[-2])
+    number = int(found[1]) if found else 0
+    return str(number) if number else ""
+
+
 # How several values of one tag are shown in a single line (the lists themselves are kept as "artists",
 # "album_artists" and "genres").
 ARTIST_SEP = ", "
@@ -158,6 +180,7 @@ def parse_didl(xml):
                 "genres": genres,
                 "date": child_text(n, "date"),
                 "track_number": child_text(n, "originalTrackNumber"),
+                "disc_number": disc_number(n, resources[0]["uri"] if resources else ""),
                 "album_art": child_text(n, "albumArtURI"),
                 "class": child_text(n, "class"),
                 "resources": resources,

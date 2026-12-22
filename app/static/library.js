@@ -385,6 +385,17 @@ function albumArtistLabel(ts) {
   return artists.size === 1 ? [...artists][0] : '';
 }
 
+// The rows of an album; one of several discs gets a "CD 1", "CD 2" ... line above the tracks of each.
+function trackRows(ts) {
+  const discs = hasDiscs(ts);
+  return ts
+    .map((t, i) => {
+      const starts = discs && discOf(t) && (!i || discOf(t) !== discOf(ts[i - 1]));
+      return (starts ? `<tr class="disc"><td colspan="20">CD ${discOf(t)}</td></tr>` : '') + trackRowCells(t, i);
+    })
+    .join('');
+}
+
 function albumHtml([key, ts]) {
   const album = ts[0].album || 'Unknown Album';
   return `
@@ -399,7 +410,7 @@ function albumHtml([key, ts]) {
         </div>
       </div>
       <div class="trackscroll"><table class="tracks"><tbody>
-        ${ts.map((t, i) => trackRowCells(t, i)).join('')}
+        ${trackRows(ts)}
       </tbody></table></div>
     </div>`;
 }
@@ -442,11 +453,7 @@ function renderAlbums(keep = false) {
 
   const groups = {};
   filtered.forEach((t) => (groups[albumKey(t)] ??= []).push(t));
-  Object.values(groups).forEach((list) =>
-    list.sort(
-      (a, b) => (parseInt(a.track_number) || 0) - (parseInt(b.track_number) || 0) || a.title.localeCompare(b.title),
-    ),
-  );
+  Object.values(groups).forEach((list) => list.sort((a, b) => byTrack(a, b) || a.title.localeCompare(b.title)));
   // Order: by Album Artist (the label shown next to the cover), then by album name; albums with no artist at all last.
   const cmp = (x, y) => x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true });
   const entries = Object.entries(groups)
