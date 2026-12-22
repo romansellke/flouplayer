@@ -14,6 +14,10 @@ All notable changes to Flou Player are documented here. The format follows
   Artists"; the album itself is usually the first hit. Flou Player itself sends nothing to Discogs.
 
 ### Fixed
+- **Double-clicking a track did nothing on some desktops**: whether two clicks are a double-click was left to the
+  system, and one it didn't report was lost without a message. In the Library, Live browsing, TIDAL, Radio and the
+  Queue two clicks on the same row now count by themselves (up to 0.6 s apart, the mouse may move a little). In the
+  Library and Live browsing the row lights up at once, and the log notes the double-click.
 - **A Linn player is named by its room, as in the Linn app**: its UPnP name is "Linn" and the room ("Linn Living
   room"), so next to the Linn logo the device chip read "Linn Linn Living room" -- or "Linn Linn Majik DSM" for a
   room called "Linn Majik DSM". OpenHome players are now named by the room the device reports (*Product* service):
