@@ -143,7 +143,9 @@ const keysHtml = (combo) =>
     )
     .join('<span class="alt">or</span>');
 function drawShortcuts() {
-  const groups = appWindow.available ? [...SHORTCUTS, ['Window', WINDOW_SHORTCUTS]] : SHORTCUTS; // window.js
+  const groups = [...SHORTCUTS];
+  if (appWindow.available) groups.push(['Window', WINDOW_SHORTCUTS]); // window.js
+  if (vim.on) groups.push(['Vim keys', VIM_SHORTCUTS]); // vim.js
   $('#keysBody').innerHTML = groups
     .map(
       ([title, rows]) =>

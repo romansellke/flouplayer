@@ -2641,3 +2641,217 @@ def test_health_checks_the_track_numbers_of_each_disc(page, api):
         + [t(8, "Gap", 1, 1), t(9, "Gap", 2, 1), t(10, "Gap", 2, 3)],
     )
     assert {x[2]: x[3] for x in r["track_numbers"]} == {"Gap": "CD 2: missing: 2"}
+
+
+# ---------- Vim keys (an option) ----------
+
+
+def vim_on(page):
+    page.add_init_script("localStorage.setItem('flou_vim','1')")
+
+
+def cursor(page):
+    return page.evaluate("""(() => { const all = document.querySelectorAll('.vimcursor'), el = all[0];
+                              return all.length === 1 ? Object.values(el.dataset)[0] : all.length })()""")
+
+
+def press(page, keys):
+    for k in keys.split():
+        page.keyboard.press(k)
+
+
+def vim_library(page, api, albums=3):
+    vim_on(page)
+    api.routes["/queue"] = queue_api()
+    tracks = [
+        dict(track(i, album=f"Album {a:03}", album_artist=f"{'ABC'[a % 3]} Band"), id=f"c{a}-{i}")
+        for a in range(albums)
+        for i in (1, 2, 3)
+    ]
+    start_cached_with_player(page, api, tracks)
+    page.wait_for_function("queue.supported")
+
+
+def test_vim_keys_are_off_until_switched_on_in_the_shortcuts_dialog(page, api):
+    start_cached_with_player(page, api, [dict(track(i), id=f"c{i}") for i in (1, 2)])
+    press(page, "j")
+    assert cursor(page) == 0
+    page.keyboard.press("F1")
+    assert "Half a page" not in page.inner_text("#keysBody")
+    page.check("#vimToggle")
+    assert "Half a page" in page.inner_text("#keysBody")
+    press(page, "j")  # nothing moves behind the dialog
+    page.keyboard.press("?")
+    assert not page.is_visible("#keysModal") and cursor(page) == "c1"
+    press(page, "j")
+    assert cursor(page) == "c2"
+    page.reload()  # remembered
+    page.wait_for_selector(".vimcursor")
+    page.keyboard.press("?")
+    page.uncheck("#vimToggle")
+    page.keyboard.press("Escape")
+    assert cursor(page) == 0
+
+
+def test_the_vim_keys_are_all_in_the_user_guide(page, api):
+    import pathlib
+
+    open_app(page)
+    guide = (pathlib.Path(__file__).resolve().parent.parent / "docs" / "user-guide.md").read_text(encoding="utf-8")
+    for keys, what in page.evaluate("VIM_SHORTCUTS"):
+        assert f"| {keys} | {what} |" in guide
+
+
+def test_vim_keys_move_through_the_album_list_and_play(page, api):
+    vim_library(page, api)
+    assert cursor(page) == "c0-1"
+    press(page, "3 j")
+    assert cursor(page) == "c1-1"
+    press(page, "k")
+    assert cursor(page) == "c0-3"
+    press(page, "G")
+    assert cursor(page) == "c2-3"
+    press(page, "g g")
+    assert cursor(page) == "c0-1"
+    press(page, "5 G")
+    assert cursor(page) == "c1-2"
+    press(page, "Enter")
+    page.wait_for_timeout(200)
+    replace = [p for p in api.posts if p.get("action") == "replace"]
+    assert len(replace) == 1 and replace[0]["start"] == 1 and len(replace[0]["items"]) == 3
+    press(page, "a")
+    press(page, "A")
+    page.wait_for_timeout(200)
+    assert [len(p["items"]) for p in api.posts if p.get("action") == "insert"] == [1, 3]
+
+
+def test_vim_keys_reach_albums_that_are_not_drawn_yet(page, api):
+    vim_library(page, api, albums=200)
+    assert page.evaluate("state.view.rendered < 200")
+    press(page, "4 5 0 G")
+    assert (
+        page.evaluate(
+            "[...document.querySelectorAll('#content tr[data-item]')].findIndex(e => e.matches('.vimcursor'))"
+        )
+        == 449
+    )
+    press(page, "g g Control+d")
+    moved = page.evaluate(
+        "[...document.querySelectorAll('#content tr[data-item]')].findIndex(e => e.matches('.vimcursor'))"
+    )
+    assert moved > 2
+    press(page, "Control+u")
+    first = page.evaluate("state.currentPlaylist[0].id")
+    assert cursor(page) == first
+    press(page, "G")
+    assert cursor(page) == page.evaluate("state.currentPlaylist[599].id")
+    box = page.evaluate("""(() => { const r = document.querySelector('.vimcursor').getBoundingClientRect(),
+        c = document.querySelector('#content').getBoundingClientRect(); return r.top >= c.top && r.bottom <= c.bottom + 1 })()""")
+    assert box
+
+
+def test_vim_keys_in_the_column_browser(page, api):
+    vim_library(page, api)
+    press(page, "4 h")  # from the list to the first column
+    assert page.evaluate("document.querySelector('.vimcursor').closest('ul').id") == "albumArtists"
+    press(page, "f b")
+    assert cursor(page) == "B Band"
+    assert page.query_selector(".typehit") is None  # not the type-ahead
+    press(page, "Enter")
+    assert page.evaluate("state.filters.album_artist") == "B Band" and cursor(page) == "B Band"
+    press(page, "l l l l")
+    assert cursor(page) == "c1-1"
+
+
+def test_vim_keys_in_live_browsing(page, api):
+    start = {
+        **TREE,
+        "0": [{"type": "container", "id": f"f{i}", "title": f"Folder {i}"} for i in range(30)],
+        "f8": TREE["alb1"],
+    }
+    vim_on(page)
+    start_live(page, api, start)
+    per_line = page.evaluate("""(() => { const c = [...document.querySelectorAll('.livecard')];
+        return c.filter(e => e.offsetTop === c[0].offsetTop).length })()""")
+    assert cursor(page) == "f0"
+    press(page, "l j")
+    assert cursor(page) == f"f{per_line + 1}"
+    press(page, "k h")
+    assert cursor(page) == "f0"
+    press(page, "8 l Enter")
+    page.wait_for_selector("[data-item=t1]")
+    assert cursor(page) == "t1"
+    press(page, "j -")
+    page.wait_for_selector("[data-cid=f8]")
+    assert cursor(page) == "f8"  # up: on the folder it came from
+
+
+def test_vim_search_and_back_to_the_list(page, api):
+    vim_library(page, api)
+    press(page, "/")
+    page.keyboard.type("Album 001 j")
+    assert page.input_value("#search") == "Album 001 j"
+    page.keyboard.press("Backspace")
+    page.keyboard.press("Backspace")
+    page.keyboard.press("Enter")
+    press(page, "j")
+    assert page.input_value("#search") == "Album 001" and cursor(page) == "c1-2"
+    press(page, "/ Escape j")
+    assert page.input_value("#search") == ""
+
+
+def test_vim_keys_in_the_queue_and_between_the_views(page, api):
+    entries = [
+        {"id": i, "title": f"T{i}", "artist": "X", "album": "", "album_artist": "", "duration": "0:03:00"}
+        for i in range(1, 7)
+    ]
+
+    def queue_route(req):
+        import json
+
+        if req.method == "POST":
+            body = json.loads(req.post_data)
+            if body["action"] == "delete":
+                entries[:] = [e for e in entries if e["id"] != body["id"]]
+            return {"ok": True}
+        return {"active": True, "token": len(entries), "entries": entries, "current_id": 6, "state": "Playing"}
+
+    vim_library(page, api)
+    api.routes["/queue"] = queue_route
+    page.wait_for_function("queue.entries.length === 6")
+    press(page, "g T g T")
+    assert page.evaluate("currentTab()") == "queue"
+    press(page, "j d")
+    page.wait_for_timeout(200)
+    assert len(entries) == 6  # one d does nothing yet
+    press(page, "d d d")
+    page.wait_for_function("queue.entries.length === 4")
+    assert [e["id"] for e in entries] == [1, 4, 5, 6] and cursor(page) == "4"
+    press(page, "2 d d")
+    page.wait_for_function("queue.entries.length === 2")
+    assert [e["id"] for e in entries] == [1, 6] and cursor(page) == "6"
+    press(page, "g g g p")
+    assert cursor(page) == "6"
+    press(page, "g t")
+    assert page.evaluate("currentTab()") == "library" and page.evaluate("isLive()")
+
+
+def test_vim_keys_control_playback(page, api):
+    vim_on(page)
+    api.routes["control"] = {"ok": True}
+    api.routes["/volume"] = {"raw": 40, "max": 100, "percent": 40, "db": None, "muted": False}
+    open_app(page)
+    select_renderer(page)
+    page.wait_for_function("volCur === 40")
+    api.actions()
+    press(page, "3 K")
+    page.wait_for_timeout(400)
+    assert 43 in [p.get("value") for p in api.posts if p.get("action") == "volume"]
+    api.actions()
+    press(page, "p")
+    page.wait_for_timeout(200)
+    assert api.actions() == ["play"]
+    page.keyboard.press("Control+k")  # Concert mode: playback only
+    press(page, "/ p")
+    page.wait_for_timeout(200)
+    assert api.actions() == ["play"] and page.evaluate("document.activeElement.id") != "search"

@@ -7,6 +7,9 @@ All notable changes to Flou Player are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Vim keys** (*Keyboard shortcuts → Vim keys*, off by default): a cursor in the lists, moved with j / k / h / l,
+  gg / G and Ctrl+D / Ctrl+U, also with a count; Enter opens or plays, / searches, gt / gT changes the view, a adds to
+  the queue, dd removes from it, and p, H / L, J / K, < / > and m control playback and volume. The overview lists them.
 - **Look an album up on Discogs**: a record icon beside an album's ▶ and + Queue (in the Library and in Live
   browsing), beside an album's row in the queue, and -- while the pointer is on the display -- beside artist · album
   in the header for what is playing. It opens a Discogs search for the album in the browser: album artist and title,
