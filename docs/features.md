@@ -128,6 +128,8 @@ explains each point in detail.
   also with the window in the background; the panel shows track and cover
   (off by default, switched on in the keyboard shortcuts overview)
 - Remembers the chosen media server and output device and reconnects at start
+- **Vim keys** (off by default): move through the lists and control playback
+  with plain letters, like in Vim / Neovim
 - **Keyboard shortcuts** for playback, volume, seeking, navigation, with a
   built-in overview (Ctrl/⌘+/ or F1)
 - **Interface zoom** (Ctrl/⌘+Plus / Minus / 0) and `FLOU_SCALE` for HiDPI screens

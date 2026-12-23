@@ -29,6 +29,7 @@ file. Keep that order in mind when you move code between files.
 | `events.js` | Device events: listens to the output device's events (see `events.py`) and reads what changed at once |
 | `remember.js` | Remembering the chosen devices and reconnecting at startup |
 | `keyboard.js` | Keyboard shortcuts |
+| `vim.js` | Vim keys (an option): the cursor in the lists and the keys |
 | `window.js` | The app window: hiding the title bar, starting maximized, dragging the window by the header, window buttons and shortcuts |
 | `media.js` | Media keys / panel player controls: reports the current track, carries out commands (see `media.py`) |
 

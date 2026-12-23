@@ -612,3 +612,36 @@ for the column type-ahead.
 | Ctrl/⌘+W | Close the window (quits Flou Player; app window only) |
 | F11 | Full screen on / off (app window only) |
 | Mouse wheel on the volume slider | One volume step (Shift = 5) |
+
+### Vim keys
+
+If you know Vim or Neovim, switch on **Vim keys** in the keyboard shortcuts
+overview (off by default). The lists then have a cursor -- an outlined entry --
+and plain letters move it and control playback:
+
+| Shortcut | Action |
+| --- | --- |
+| j / k | Down / up (with a count: 5j) |
+| h / l | Left / right: between covers, or between the columns and the list |
+| gg / G | First / last entry (12G: the 12th) |
+| Ctrl+D / Ctrl+U | Half a page down / up |
+| f and a letter | Next entry that starts with the letter |
+| Enter / o | Open the folder or album, select the column entry, play the track |
+| - | One folder up (Live mode), back (TIDAL) |
+| / | Search (Enter or Esc leads back to the list) |
+| gt / gT | Next / previous view (Queue, Live, Library, TIDAL, Radio) |
+| gp | Go to the playing track |
+| a / A | Add the track / its album to the queue |
+| dd | Remove the entry from the queue (3dd: three) |
+| p | Play / pause |
+| L / H | Next / previous track |
+| > / < | Seek 10 seconds forward / back |
+| K / J | Volume up / down (5K: five steps) |
+| m | Mute / unmute |
+| ? | Show this overview |
+
+A number before a key repeats it, as in Vim. A click puts the cursor on the
+entry clicked. In a text field the letters are typed as usual: **Esc** leads
+back to the list. The shortcuts above keep working, with one exception: letters
+no longer start the type-ahead in the column browser; press **f** and a letter
+instead. In Concert mode only the keys for playback and volume work.

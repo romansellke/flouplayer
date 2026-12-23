@@ -1398,6 +1398,21 @@ main {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
+/* the cursor of the Vim keys (vim.js) */
+.vimcursor {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  scroll-margin: 40px 0 12px; /* clear of the columns' sticky heads */
+}
+/* on the selected entry, which is filled with the accent colour itself */
+.facets li.active.vimcursor {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+.livecard.vimcursor {
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 .facets > div:focus {
   outline: none;
 }

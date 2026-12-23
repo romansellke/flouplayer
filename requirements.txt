@@ -16,6 +16,7 @@ dbus-fast>=2.0; sys_platform == "linux"
 # (no extra apt packages needed, unlike the GTK/WebKit route). If PyQt5
 # fails to install on your system, see README.md for the GTK alternative.
 pywebview>=5.0
-PyQt5>=5.15
+# PyQt5 5.15.12 crashes (segmentation fault) as soon as a Qt application is created.
+PyQt5>=5.15,!=5.15.12
 PyQtWebEngine>=5.15
 qtpy>=2.4

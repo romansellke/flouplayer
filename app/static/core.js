@@ -374,6 +374,11 @@ function onRowDoubleClick(list, rows, run) {
     done = false;
     first = null;
   });
+  // Opened with the keyboard (vim.js).
+  list.addEventListener('rowopen', (e) => {
+    const row = rowOf(e);
+    if (row) run(row);
+  });
 }
 
 // Dims the transport controls and hints in the display when playback
