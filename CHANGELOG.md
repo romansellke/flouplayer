@@ -17,6 +17,8 @@ All notable changes to Flou Player are documented here. The format follows
   Artists"; the album itself is usually the first hit. Flou Player itself sends nothing to Discogs.
 
 ### Fixed
+- **A new installation could crash at the start**: PyQt5 5.15.12 crashes as soon as a window is to be opened. That
+  version is no longer installed.
 - **Albums of several CDs mixed up their tracks**: the Library sorted an album by track number only, so two CDs read
   1, 1, 2, 2, 3, 3. Tracks are now sorted by disc, then number, with a line "CD 1", "CD 2" ... above each disc, in the
   Library and in Live browsing; *Play album* and next / previous follow the same order. MinimServer sends no disc
